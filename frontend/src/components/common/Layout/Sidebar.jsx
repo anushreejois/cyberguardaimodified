@@ -16,13 +16,16 @@ import {
   BarChart3,
   Users,
   Info,
-  Zap
+  Zap,
+  Monitor  // ✅ ADDED FOR CONNECTION MONITOR
 } from 'lucide-react';
+
 
 const Sidebar = ({ isOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [expandedSections, setExpandedSections] = useState(['scanners', 'network']);
+
 
   // 5-7-2 Rule Navigation Structure
   const navigationSections = [
@@ -51,10 +54,10 @@ const Sidebar = ({ isOpen }) => {
       badge: 'LIVE',
       items: [
         { name: 'Real-time Traffic', path: '/network-monitor', icon: Wifi },
-        { name: 'Connection Monitor', path: '/connections', icon: Activity },
-        { name: 'Network Alerts', path: '/network-alerts', icon: AlertTriangle },
-        { name: 'Bandwidth Analysis', path: '/bandwidth', icon: BarChart3 },
-        { name: 'Port Scanner', path: '/ports', icon: Search }
+        { name: 'Port Scanner', path: '/network/port-scanner', icon: Search },
+        { name: 'Network Alerts', path: '/network/alerts', icon: AlertTriangle },
+        { name: 'Connection Monitor', path: '/network/connections', icon: Monitor },
+        { name: 'Bandwidth Analysis', path: '/network/bandwidth', icon: BarChart3 }
       ]
     },
     {
@@ -64,10 +67,10 @@ const Sidebar = ({ isOpen }) => {
       badge: 'AI',
       items: [
         { name: 'AI Assistant', path: '/ai-assistant', icon: Brain },
-        { name: 'Threat Intelligence', path: '/threats', icon: AlertTriangle },
-        { name: 'Security Reports', path: '/reports', icon: BarChart3 },
-        { name: 'Analytics Dashboard', path: '/analytics', icon: BarChart3 },
-        { name: 'Incident Response', path: '/incidents', icon: Shield }
+        { name: 'Threat Intelligence', path: '/intelligence', icon: AlertTriangle }, // ✅ FIXED: now points to your ThreatIntelligenceHub
+        { name: 'Security Reports', path: '/security-reports', icon: BarChart3 }, // 🔄 Will create this
+        { name: 'Analytics Dashboard', path: '/analytics', icon: BarChart3 }, // ✅ FIXED: points to your existing AdvancedAnalyticsPage
+        { name: 'Incident Response', path: '/incident-response', icon: Shield } // 🔄 Will create this
       ]
     },
     {
@@ -75,12 +78,13 @@ const Sidebar = ({ isOpen }) => {
       title: 'Settings',
       icon: Settings,
       items: [
-        { name: 'User Management', path: '/users', icon: Users },
-        { name: 'System Config', path: '/config', icon: Settings },
+        { name: 'User Management', path: '/settings/users', icon: Users },
+        { name: 'System Config', path: '/settings/config', icon: Settings },
         { name: 'About CyberGuard', path: '/about', icon: Info }
       ]
     }
   ];
+
 
   const toggleSection = (sectionId) => {
     setExpandedSections(prev => 
@@ -90,8 +94,10 @@ const Sidebar = ({ isOpen }) => {
     );
   };
 
+
   const isActive = (path) => location.pathname === path;
   const isSectionActive = (items) => items?.some(item => isActive(item.path));
+
 
   return (
     <aside className={`fixed left-0 top-16 bottom-0 z-40 bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 border-r border-white/10 backdrop-blur-xl transition-all duration-300 shadow-lg shadow-slate-900/50 ${
@@ -104,6 +110,7 @@ const Sidebar = ({ isOpen }) => {
           const Icon = section.icon;
           const isExpanded = expandedSections.includes(section.id);
           const sectionActive = section.single ? isActive(section.path) : isSectionActive(section.items);
+
 
           return (
             <div key={section.id}>
@@ -147,6 +154,7 @@ const Sidebar = ({ isOpen }) => {
                 )}
               </div>
 
+
               {/* Submenu Items */}
               {!section.single && isOpen && (
                 <div className={`ml-4 space-y-1 overflow-hidden transition-all duration-300 ${
@@ -154,18 +162,27 @@ const Sidebar = ({ isOpen }) => {
                 }`}>
                   {section.items.map((item) => {
                     const ItemIcon = item.icon;
+                    const isDisabled = item.disabled;
+                    
                     return (
                       <div
                         key={item.path}
-                        onClick={() => navigate(item.path)}
-                        className={`flex items-center space-x-3 p-2 rounded-lg cursor-pointer transition-all duration-200 ${
-                          isActive(item.path)
-                            ? 'bg-white/8 text-white border-l-2 border-white/40'
-                            : 'hover:bg-white/5 text-slate-400 hover:text-white border-l-2 border-transparent hover:border-white/20'
+                        onClick={() => !isDisabled && navigate(item.path)}
+                        className={`flex items-center space-x-3 p-2 rounded-lg transition-all duration-200 ${
+                          isDisabled 
+                            ? 'text-slate-500 cursor-not-allowed opacity-50'
+                            : isActive(item.path)
+                              ? 'bg-white/8 text-white border-l-2 border-white/40 cursor-pointer'
+                              : 'hover:bg-white/5 text-slate-400 hover:text-white border-l-2 border-transparent hover:border-white/20 cursor-pointer'
                         }`}
                       >
                         <ItemIcon className="w-4 h-4" />
                         <span className="text-sm font-medium">{item.name}</span>
+                        {isDisabled && (
+                          <span className="px-2 py-1 text-xs font-bold rounded-md bg-blue-500/20 text-blue-400 border border-blue-500/30 ml-auto">
+                            Soon
+                          </span>
+                        )}
                       </div>
                     );
                   })}
@@ -175,6 +192,7 @@ const Sidebar = ({ isOpen }) => {
           );
         })}
       </nav>
+
 
       {/* Status Footer */}
       {isOpen && (
@@ -195,5 +213,6 @@ const Sidebar = ({ isOpen }) => {
     </aside>
   );
 };
+
 
 export default Sidebar;

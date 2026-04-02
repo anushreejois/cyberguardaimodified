@@ -121,7 +121,7 @@ const NetworkMonitorPage = () => {
   };
 
   const getRiskColor = (risk) => {
-    switch (risk?.toLowerCase()) {
+    switch (risk ? risk.toLowerCase() : '') {
       case 'high': return 'text-white bg-slate-800/80 border-slate-600/60';
       case 'medium': return 'text-slate-100 bg-blue-800/70 border-blue-600/50';
       case 'low': return 'text-slate-200 bg-slate-600/70 border-slate-400/50';
@@ -130,7 +130,7 @@ const NetworkMonitorPage = () => {
   };
 
   const getSeverityColor = (severity) => {
-    switch (severity?.toLowerCase()) {
+    switch (severity ? severity.toLowerCase() : '') {
       case 'critical': return 'text-white bg-slate-800/80 border-slate-600/60';
       case 'high': return 'text-white bg-slate-700/80 border-slate-500/60';
       case 'medium': return 'text-slate-100 bg-blue-800/70 border-blue-600/50';
@@ -157,6 +157,7 @@ const NetworkMonitorPage = () => {
     return `${secs}s`;
   };
 
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 relative overflow-hidden">
       {/* Ice Crystal Background Effects */}
@@ -179,11 +180,11 @@ const NetworkMonitorPage = () => {
         {/* Ice Crystal Header */}
         <div className="max-w-7xl mx-auto mb-8">
           <button
-            onClick={() => navigate('/about')}
+            onClick={() => navigate('/dashboard')}
             className="flex items-center space-x-2 text-white/80 hover:text-white transition-colors mb-6 hover:transform hover:scale-105"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Services</span>
+            <span>Back to Dashboard</span>
           </button>
 
           <div className="text-center">
@@ -310,17 +311,17 @@ const NetworkMonitorPage = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         <div className="text-xs font-mono bg-slate-900/60 px-2 py-1 rounded border border-white/10">
-                          {conn.protocol}
+                          {conn.protocol || "N/A"}
                         </div>
-                        <span className="font-medium">{conn.type}</span>
+                        <span className="font-medium">{conn.type || "N/A"}</span>
                         <span className="text-sm opacity-80">→ {conn.remoteAddress}:{conn.remotePort}</span>
                       </div>
                       <div className="flex items-center space-x-2">
                         <span className="text-xs px-2 py-1 bg-slate-900/60 rounded border border-white/10">
-                          {conn.risk.toUpperCase()}
+                          {conn.risk ? conn.risk.toUpperCase() : "UNKNOWN"}
                         </span>
                         <span className="text-xs opacity-70">
-                          {formatBytes(conn.bytesTransferred)}
+                          {typeof conn.bytesTransferred !== "undefined" ? formatBytes(conn.bytesTransferred) : "N/A"}
                         </span>
                       </div>
                     </div>
@@ -345,14 +346,14 @@ const NetworkMonitorPage = () => {
                       <AlertTriangle className="w-4 h-4 mt-1 flex-shrink-0" />
                       <div className="flex-grow">
                         <div className="flex items-center space-x-2 mb-1">
-                          <span className="font-semibold">{alert.title}</span>
+                          <span className="font-semibold">{alert.title || "Alert"}</span>
                           <span className="text-xs px-2 py-1 bg-slate-900/60 rounded border border-white/10">
-                            {alert.severity?.toUpperCase()}
+                            {alert.severity ? alert.severity.toUpperCase() : "N/A"}
                           </span>
                         </div>
-                        <p className="text-sm opacity-90 mb-2">{alert.description}</p>
+                        <p className="text-sm opacity-90 mb-2">{alert.description || ""}</p>
                         <p className="text-xs opacity-70">
-                          {new Date(alert.timestamp).toLocaleString()}
+                          {alert.timestamp ? new Date(alert.timestamp).toLocaleString() : ""}
                         </p>
                       </div>
                     </div>
@@ -376,15 +377,15 @@ const NetworkMonitorPage = () => {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-300">Current:</span>
-                      <span className="text-white font-mono">{formatBytes(metrics.bandwidth.current * 1024)}/s</span>
+                      <span className="text-white font-mono">{metrics.bandwidth ? formatBytes(metrics.bandwidth.current * 1024) : "N/A"}/s</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-300">Average:</span>
-                      <span className="text-white font-mono">{formatBytes(metrics.bandwidth.average * 1024)}/s</span>
+                      <span className="text-white font-mono">{metrics.bandwidth ? formatBytes(metrics.bandwidth.average * 1024) : "N/A"}/s</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-300">Utilization:</span>
-                      <span className="text-white font-mono">{metrics.bandwidth.utilization.toFixed(1)}%</span>
+                      <span className="text-white font-mono">{metrics.bandwidth ? metrics.bandwidth.utilization.toFixed(1) : "N/A"}%</span>
                     </div>
                   </div>
                 </div>
@@ -394,15 +395,15 @@ const NetworkMonitorPage = () => {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-300">Current:</span>
-                      <span className="text-white font-mono">{metrics.packets.current.toLocaleString()}/s</span>
+                      <span className="text-white font-mono">{metrics.packets ? metrics.packets.current.toLocaleString() : "N/A"}/s</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-300">Average:</span>
-                      <span className="text-white font-mono">{metrics.packets.average.toFixed(0).toLocaleString()}/s</span>
+                      <span className="text-white font-mono">{metrics.packets ? metrics.packets.average.toFixed(0).toLocaleString() : "N/A"}/s</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-300">Peak:</span>
-                      <span className="text-white font-mono">{metrics.packets.maximum.toLocaleString()}/s</span>
+                      <span className="text-white font-mono">{metrics.packets ? metrics.packets.maximum.toLocaleString() : "N/A"}/s</span>
                     </div>
                   </div>
                 </div>
@@ -412,15 +413,15 @@ const NetworkMonitorPage = () => {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-300">Connections:</span>
-                      <span className="text-white font-mono">{metrics.connections.current}</span>
+                      <span className="text-white font-mono">{metrics.connections ? metrics.connections.current : "N/A"}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-300">Peak Connections:</span>
-                      <span className="text-white font-mono">{metrics.connections.peak}</span>
+                      <span className="text-white font-mono">{metrics.connections ? metrics.connections.peak : "N/A"}</span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-slate-300">Uptime:</span>
-                      <span className="text-white font-mono">{formatDuration(Math.floor(metrics.uptime / 1000))}</span>
+                      <span className="text-white font-mono">{metrics.uptime ? formatDuration(Math.floor(metrics.uptime / 1000)) : "N/A"}</span>
                     </div>
                   </div>
                 </div>

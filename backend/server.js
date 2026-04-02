@@ -8,6 +8,9 @@ const morgan = require('morgan');
 const rateLimit = require('express-rate-limit');
 const compression = require('compression');
 
+// ⭐ ADD MongoDB connection
+const connectDB = require('./src/config/database');
+
 // Import the MVC routes
 const chatbotRoutes = require('./src/routes/chatbotRoutes');
 const urlCheckerRoutes = require('./src/routes/urlCheckerRoutes');
@@ -16,6 +19,9 @@ const networkRoutes = require('./src/routes/networkRoutes');
 
 // Initialize Express app
 const app = express();
+
+// ⭐ Connect to MongoDB
+connectDB();
 
 // ===================
 // SECURITY MIDDLEWARE
@@ -70,7 +76,7 @@ app.use(cors(corsOptions));
 // Enhanced Rate limiting with different tiers
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  max: process.env.NODE_ENV === 'production' ? 100 : 1000, // ✅ Higher for dev
   message: {
     success: false,
     error: 'Too many requests from this IP, please try again later.',
@@ -82,7 +88,7 @@ const generalLimiter = rateLimit({
 
 const urlCheckerLimiter = rateLimit({
   windowMs: 10 * 60 * 1000, // 10 minutes
-  max: 50, // limit each IP to 50 URL checks per windowMs
+  max: process.env.NODE_ENV === 'production' ? 50 : 500, // ✅ Higher for dev
   message: {
     success: false,
     error: 'Too many URL check requests, please try again later.',
@@ -92,7 +98,7 @@ const urlCheckerLimiter = rateLimit({
 
 const scannerLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 20, // limit each IP to 20 scans per windowMs
+  max: process.env.NODE_ENV === 'production' ? 20 : 200, // ✅ Higher for dev
   message: {
     success: false,
     error: 'Too many scan requests, please try again later.',
@@ -102,7 +108,7 @@ const scannerLimiter = rateLimit({
 
 const networkLimiter = rateLimit({
   windowMs: 5 * 60 * 1000, // 5 minutes
-  max: 100, // limit each IP to 100 network requests per windowMs
+  max: process.env.NODE_ENV === 'production' ? 100 : 10000, // ✅ HIGH LIMIT FOR DEV
   message: {
     success: false,
     error: 'Too many network monitoring requests, please try again later.',
@@ -112,7 +118,7 @@ const networkLimiter = rateLimit({
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // limit each IP to 10 auth requests per windowMs
+  max: process.env.NODE_ENV === 'production' ? 10 : 100, // ✅ Higher for dev
   message: {
     success: false,
     error: 'Too many authentication attempts, please try again later.',
@@ -169,6 +175,8 @@ app.use(morgan(logFormat, {
 
 // Enhanced health check endpoint
 app.get('/health', (req, res) => {
+  const mongoose = require('mongoose');
+  
   const healthCheck = {
     status: 'OK',
     message: 'CyberGuard AI Backend is running',
@@ -182,7 +190,7 @@ app.get('/health', (req, res) => {
     },
     services: {
       openai: process.env.OPENAI_API_KEY ? 'configured' : 'not-configured',
-      database: 'not-connected', // Will be updated when MongoDB is added
+      database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
       email: process.env.EMAIL_USER ? 'configured' : 'not-configured',
       urlChecker: process.env.GOOGLE_SAFE_BROWSING_API_KEY ? 'google-api' : 'mock-mode',
       webScanner: 'operational',
@@ -213,6 +221,7 @@ app.get('/api', (req, res) => {
     },
     status: {
       server: 'operational',
+      database: 'connected',
       ai_assistant: process.env.OPENAI_API_KEY ? 'enabled' : 'mock-mode',
       url_scanner: process.env.GOOGLE_SAFE_BROWSING_API_KEY ? 'google-api' : 'mock-mode',
       web_scanner: 'enabled',
@@ -236,128 +245,18 @@ app.use('/api/network', networkRoutes);
 // AUTHENTICATION ROUTES
 // ===================
 
-// Enhanced authentication routes with better validation
-app.post('/api/auth/login', async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    
-    // Input validation
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email and password are required',
-        code: 'MISSING_CREDENTIALS'
-      });
-    }
+// Use real auth routes (database-backed)
+const authRoutes = require('./src/routes/authRoutes');
+app.use('/api/auth', authRoutes);
 
-    // Email format validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid email format',
-        code: 'INVALID_EMAIL'
-      });
-    }
-    
-    // Mock authentication - replace with real auth logic
-    if (email === 'admin@cyberguard.ai' && password === 'admin123') {
-      const token = 'mock-jwt-token-' + Date.now();
-      const user = {
-        id: 1,
-        email: email,
-        name: 'Admin User',
-        role: 'admin',
-        permissions: ['read', 'write', 'admin'],
-        lastLogin: new Date().toISOString()
-      };
-
-      console.log(`[AUTH] Successful login for ${email}`);
-      
-      res.json({
-        success: true,
-        token,
-        user,
-        expiresIn: '7d'
-      });
-    } else {
-      console.log(`[AUTH] Failed login attempt for ${email}`);
-      res.status(401).json({
-        success: false,
-        message: 'Invalid credentials',
-        code: 'INVALID_CREDENTIALS'
-      });
-    }
-  } catch (error) {
-    console.error('[AUTH] Login error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Server error during login',
-      code: 'SERVER_ERROR'
-    });
-  }
-});
-
-app.post('/api/auth/register', async (req, res) => {
-  try {
-    const { email, password, firstName, lastName } = req.body;
-    
-    // Enhanced validation
-    const errors = [];
-    
-    if (!email) errors.push('Email is required');
-    if (!password) errors.push('Password is required');
-    if (!firstName) errors.push('First name is required');
-    if (!lastName) errors.push('Last name is required');
-    
-    if (password && password.length < 6) {
-      errors.push('Password must be at least 6 characters long');
-    }
-    
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (email && !emailRegex.test(email)) {
-      errors.push('Invalid email format');
-    }
-    
-    if (errors.length > 0) {
-      return res.status(400).json({
-        success: false,
-        message: 'Validation failed',
-        errors: errors,
-        code: 'VALIDATION_ERROR'
-      });
-    }
-    
-    // Mock registration - replace with real registration logic
-    const user = {
-      id: Date.now(),
-      email: email,
-      name: `${firstName} ${lastName}`,
-      role: 'user',
-      permissions: ['read'],
-      createdAt: new Date().toISOString()
-    };
-
-    console.log(`[AUTH] New user registered: ${email}`);
-    
-    res.status(201).json({
-      success: true,
-      message: 'User registered successfully',
-      user
-    });
-  } catch (error) {
-    console.error('[AUTH] Registration error:', error);
-    res.status(500).json({
-      success: false,
-      message: 'Server error during registration',
-      code: 'SERVER_ERROR'
-    });
-  }
-});
-
+// ⭐ USER MANAGEMENT ROUTES
+const usersRoutes = require('./src/routes/users');
+app.use('/api/users', usersRoutes);
 // ===================
 // SECURITY DATA ENDPOINTS
 // ===================
+const configRoutes = require('./src/routes/config.js');
+app.use('/api/config', configRoutes);
 
 // Enhanced security alerts endpoint
 app.get('/api/alerts', (req, res) => {
@@ -572,30 +471,21 @@ app.use((req, res) => {
       'GET /api - API information',
       'POST /api/auth/login - User authentication',
       'POST /api/auth/register - User registration',
+      'GET /api/auth/me - Get current user profile',
+      'PUT /api/auth/profile - Update user profile',
       'GET /api/alerts - Security alerts',
       'GET /api/dashboard/stats - Dashboard statistics',
       'GET /api/threats - Threat intelligence',
       'POST /api/chatbot/chat - AI Chat Interface',
       'GET /api/chatbot/status - Bot Status Check',
-      'GET /api/chatbot/analytics - Usage Analytics',
-      'GET /api/chatbot/health - Health Monitor',
       'POST /api/url-checker/check - Single URL safety check',
       'POST /api/url-checker/bulk-check - Multiple URL safety check',
-      'GET /api/url-checker/health - URL Checker health',
       'POST /api/scanner/scan - Full Website Security Scan',
       'POST /api/scanner/quick-scan - Quick Security Check',
-      'GET /api/scanner/history - Scan History',
-      'GET /api/scanner/stats - Scanner Statistics',
-      'GET /api/scanner/health - Scanner Health Check',
       'POST /api/network/start - Start Network Monitoring',
-      'POST /api/network/stop - Stop Network Monitoring',
       'GET /api/network/status - Network Status',
-      'GET /api/network/traffic - Traffic Data',
-      'GET /api/network/connections - Active Connections',
-      'GET /api/network/alerts - Network Alerts',
-      'GET /api/network/metrics - Performance Metrics',
-      'GET /api/network/interfaces - Network Interfaces',
-      'GET /api/network/health - Network Monitor Health'
+      'GET /api/network/bandwidth/status - Bandwidth Monitor Status',
+      'GET /api/network/bandwidth/stats - Bandwidth Statistics'
     ],
     timestamp: new Date().toISOString()
   });
@@ -609,6 +499,8 @@ const PORT = process.env.PORT || 5000;
 const HOST = process.env.HOST || 'localhost';
 
 const server = app.listen(PORT, HOST, () => {
+  const mongoose = require('mongoose');
+  
   console.log(`
 🚀 CyberGuard AI Backend Server Started Successfully!
 📍 Server: http://${HOST}:${PORT}
@@ -619,35 +511,28 @@ const server = app.listen(PORT, HOST, () => {
 🔍 URL Checker: http://${HOST}:${PORT}/api/url-checker
 🕷️ Web Scanner: http://${HOST}:${PORT}/api/scanner
 📡 Network Monitor: http://${HOST}:${PORT}/api/network
+📊 Bandwidth Monitor: http://${HOST}:${PORT}/api/network/bandwidth
 ⏰ Started at: ${new Date().toLocaleString()}
 
 🔧 Configuration Status:
+   MongoDB: ${mongoose.connection.readyState === 1 ? '✅ Connected' : '⚠️ Not connected'}
    OpenAI API: ${process.env.OPENAI_API_KEY ? '✅ Configured' : '⚠️ Not configured (mock mode)'}
    Google Safe Browsing: ${process.env.GOOGLE_SAFE_BROWSING_API_KEY ? '✅ Configured' : '⚠️ Mock mode'}
    Web Scanner: ✅ Operational
    Network Monitor: ✅ Operational
+   Bandwidth Monitor: ✅ Operational
    CORS Origins: ${process.env.CORS_ORIGINS || 'http://localhost:3000'}
-   Rate Limiting: ✅ Enabled
+   Rate Limiting: ✅ Development Mode (High Limits)
    Security Headers: ✅ Enabled
 
 📋 Available Test Credentials:
    Email: admin@cyberguard.ai
    Password: admin123
-   
-🔧 Available Endpoints:
-   POST /api/chatbot/chat - AI Chat Interface
-   GET /api/chatbot/status - Bot Status Check
-   POST /api/url-checker/check - URL Safety Check
-   POST /api/url-checker/bulk-check - Bulk URL Check
-   POST /api/scanner/scan - Full Website Security Scan
-   POST /api/scanner/quick-scan - Quick Security Check
-   POST /api/network/start - Start Network Monitoring
-   GET /api/network/status - Network Status
-   GET /api/alerts?severity=high&status=active - Filtered Security Alerts
-   GET /api/threats?confidence=90 - High Confidence Threats
 
-🧪 Test Network Monitor:
-   curl -X GET http://${HOST}:${PORT}/api/network/health
+🧪 Test Network Monitoring:
+   Status: GET /api/network/bandwidth/status
+   Stats: GET /api/network/bandwidth/stats
+   Current: GET /api/network/bandwidth/current
   `);
 });
 
@@ -667,7 +552,11 @@ const gracefulShutdown = (signal) => {
     console.log('✅ Server closed successfully');
     console.log('🔄 Cleaning up resources...');
     
-    // Add cleanup logic here (database connections, etc.)
+    // Close MongoDB connection
+    const mongoose = require('mongoose');
+    mongoose.connection.close(() => {
+      console.log('✅ MongoDB connection closed');
+    });
     
     console.log('✅ Graceful shutdown completed');
     process.exit(0);

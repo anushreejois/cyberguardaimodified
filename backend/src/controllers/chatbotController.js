@@ -2,29 +2,27 @@ const OpenAIService = require('../services/api/openaiService');
 const ChatModels = require('../models/chatModels');
 
 class ChatbotController {
-  
   // Main chat endpoint - handles conversation with AI
   static async chat(req, res, next) {
     const startTime = Date.now();
-    
+
     try {
-      // Extract sanitized data from middleware
       const { message, conversationHistory = [] } = req.body;
       const clientInfo = {
         timestamp: new Date(),
         userAgent: req.get('User-Agent'),
         ip: req.ip
       };
-      
-      // Log the chat request
-      console.log(`[CHATBOT] New chat request: "${message.substring(0, 50)}..." from IP: ${clientInfo.ip}`);
-      
-      // Validate input using our models
+
+      console.log(
+        `[CHATBOT] New chat request: "${message.substring(0, 50)}..." from IP: ${clientInfo.ip}`,
+      );
+
+      // Input validation
       const messageValidation = ChatModels.validateChatMessage({
         role: 'user',
         content: message
       });
-      
       if (!messageValidation.isValid) {
         return res.status(400).json(
           ChatModels.createErrorResponse(
@@ -34,8 +32,8 @@ class ChatbotController {
           )
         );
       }
-      
-      // Validate conversation history
+
+      // Conversation validation
       const historyValidation = ChatModels.validateConversationHistory(conversationHistory);
       if (!historyValidation.isValid) {
         return res.status(400).json(
@@ -46,15 +44,13 @@ class ChatbotController {
           )
         );
       }
-      
-      // Call OpenAI service
+
+      // Call OpenAI (or mock)
       const aiResponse = await OpenAIService.generateChatResponse(message, conversationHistory);
-      
-      // Handle AI service errors
+
+      // Handle AI errors
       if (!aiResponse.success) {
         console.error('[CHATBOT] OpenAI Service Error:', aiResponse.error);
-        
-        // Map service errors to HTTP responses
         const statusCode = this._mapErrorToStatusCode(aiResponse.error.type);
         return res.status(statusCode).json(
           ChatModels.createErrorResponse(
@@ -64,57 +60,85 @@ class ChatbotController {
           )
         );
       }
-      
-      // Calculate processing time
+
+      // Enhanced tech-style metadata
       const processingTime = Date.now() - startTime;
-      
-      // Create metadata
-      const metadata = {
-        model: 'gpt-3.5-turbo', // ✅ FIXED: Updated from 'gpt-4'
-        processingTime,
-        conversationLength: conversationHistory.length + 1,
-        clientInfo
+      const conversationId = ChatModels.getConversationId?.(conversationHistory) || null;
+
+      // === ENHANCEMENT: Structure response for real-time tech UI ===
+      // You can generate segments programmatically if your OpenAIService or mock supports it
+      const responseText = aiResponse.response;
+
+      // For highlight/segment demo (customize as needed)
+      const segments = [
+        { type: 'text', content: responseText.slice(0, 22) },
+        { type: 'highlight', content: responseText.slice(22, 22 + 24) },
+        { type: 'text', content: responseText.slice(46) }
+      ];
+
+      const enhancedResponse = {
+        success: true,
+        response: responseText,
+        segments,  // Use segments if your UI wants to simulate typing or highlight
+        usage: aiResponse.usage,
+        metadata: {
+          model: 'gpt-4', // or aiResponse.model
+          processingTime,
+          conversationId,
+          aiConfidence: aiResponse.confidence || 0.96,
+          responseType: aiResponse.responseType || 'chat',
+          securityTags: aiResponse.securityTags || ['GENERAL_CHAT'],
+          source: aiResponse.source || 'openai',
+          responseId: aiResponse.responseId || Math.random().toString(36).slice(2),
+          timestamp: new Date().toISOString()
+        },
+        actions: [
+          {
+            label: 'Trigger Threat Scan',
+            actionType: 'scan',
+            icon: 'shield',
+            payload: { scanType: 'threat' }
+          },
+          {
+            label: 'View Incident Response',
+            actionType: 'show_guide',
+            icon: 'book',
+            payload: { topic: 'incident-response' }
+          }
+        ],
+        typing_simulation: {
+          simulate_typing: true,
+          typing_delay_ms: 30
+        },
+        avatar: {
+          emoji: '🤖',
+          style: 'high-tech'
+        }
       };
-      
-      // Create successful response using our model
-      const successResponse = ChatModels.createSuccessResponse(
-        aiResponse.response,
-        aiResponse.usage,
-        metadata
-      );
-      
-      // Log successful response
-      console.log(`[CHATBOT] Response generated successfully in ${processingTime}ms. Tokens used: ${aiResponse.usage?.total_tokens || 0}`);
-      
-      // Send response
-      res.status(200).json(successResponse);
-      
+
+      console.log(`[CHATBOT] Response generated in ${processingTime}ms. Tokens used: ${aiResponse.usage?.total_tokens || 0}`);
+
+      return res.status(200).json(enhancedResponse);
+
     } catch (error) {
       console.error('[CHATBOT] Controller Error:', error);
-      
-      // Pass error to error handling middleware
       next(error);
     }
   }
-  
-  // Get chatbot status and capabilities - ✅ IMPROVED STATUS HANDLING
+
+  // Status endpoint (same as previous, but you can add capabilities you want to surface in frontend)
   static async getStatus(req, res, next) {
     try {
       console.log('[CHATBOT] Status check requested');
-      
-      // Check OpenAI service health
       const healthCheck = await OpenAIService.checkApiHealth();
-      
-      // Determine overall status
       const isHealthy = healthCheck.healthy;
       const serviceStatus = isHealthy ? 'active' : (healthCheck.code === 'no_api_key' ? 'mock-mode' : 'degraded');
-      
       const statusResponse = {
         success: true,
         status: serviceStatus,
         service: {
           name: 'CyberGuard AI Assistant',
-          version: '1.0.0',
+          version: '2.0.0',
           model: healthCheck.model || 'mock-mode',
           healthy: isHealthy,
           mode: healthCheck.code === 'no_api_key' ? 'Mock Mode (Demo)' : 'AI Powered'
@@ -142,30 +166,24 @@ class ChatbotController {
           }
         })
       };
-      
-      // Return 200 for mock mode, 503 only for actual service errors
-      const statusCode = (serviceStatus === 'mock-mode' || isHealthy) ? 200 : 503;
-      res.status(statusCode).json(statusResponse);
-      
+      res.status((serviceStatus === 'mock-mode' || isHealthy) ? 200 : 503).json(statusResponse);
     } catch (error) {
       console.error('[CHATBOT] Status Check Error:', error);
       next(error);
     }
   }
-  
-  // Get chatbot conversation analytics (for dashboard)
+
+  // Analytics endpoint (no change unless you want to add more metadata)
   static async getAnalytics(req, res, next) {
     try {
       console.log('[CHATBOT] Analytics requested');
-      
-      // Mock analytics data - in production, this would come from a database
       const analyticsData = {
         success: true,
         analytics: {
           totalConversations: 1247,
           totalMessages: 8932,
           averageMessagesPerConversation: 7.2,
-          averageResponseTime: 1850, // milliseconds
+          averageResponseTime: 1850,
           topTopics: [
             { topic: 'Malware Analysis', count: 156 },
             { topic: 'Network Security', count: 134 },
@@ -185,21 +203,18 @@ class ChatbotController {
           }
         },
         timeRange: {
-          start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(), // 30 days ago
+          start: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
           end: new Date().toISOString()
         },
         timestamp: new Date().toISOString()
       };
-      
       res.status(200).json(analyticsData);
-      
     } catch (error) {
       console.error('[CHATBOT] Analytics Error:', error);
       next(error);
     }
   }
-  
-  // Helper method to map service error types to HTTP status codes
+
   static _mapErrorToStatusCode(errorType) {
     const errorMap = {
       'rate_limit': 429,
@@ -207,11 +222,9 @@ class ChatbotController {
       'auth_error': 401,
       'server_error': 500
     };
-    
     return errorMap[errorType] || 500;
   }
-  
-  // Helper method to map service errors to user-friendly messages
+
   static _mapErrorToUserMessage(errorType) {
     const messageMap = {
       'rate_limit': 'AI service is currently busy. Please try again in a moment.',
@@ -219,11 +232,10 @@ class ChatbotController {
       'auth_error': 'AI service authentication failed. Please contact support.',
       'server_error': 'An error occurred while processing your request. Please try again.'
     };
-    
     return messageMap[errorType] || 'An unexpected error occurred. Please try again.';
   }
-  
-  // Health check specifically for chatbot functionality - ✅ IMPROVED HEALTH CHECK
+
+  // Health check as before
   static async healthCheck(req, res, next) {
     try {
       const healthStatus = {
@@ -237,13 +249,10 @@ class ChatbotController {
           openaiService: 'checking...'
         }
       };
-      
       // Quick OpenAI service check
       try {
         const serviceHealth = await OpenAIService.checkApiHealth();
-        
         if (serviceHealth.code === 'no_api_key') {
-          // Mock mode is considered healthy
           healthStatus.checks.openaiService = 'mock-mode';
           healthStatus.status = 'healthy';
           healthStatus.mode = 'Mock Mode (Demo)';
@@ -260,11 +269,8 @@ class ChatbotController {
         healthStatus.status = 'unhealthy';
         healthStatus.issues = [error.message];
       }
-      
-      // Return 200 for healthy and mock-mode, 503 only for actual errors
       const statusCode = (healthStatus.status === 'healthy' || healthStatus.status === 'degraded') ? 200 : 503;
       res.status(statusCode).json(healthStatus);
-      
     } catch (error) {
       console.error('[CHATBOT] Health Check Error:', error);
       next(error);

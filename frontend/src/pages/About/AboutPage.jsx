@@ -159,9 +159,9 @@ const AboutPage = () => {
   ];
 
   const stats = [
-    { number: '500M+', label: 'Threats Analyzed', icon: AlertTriangle },
+    { number: '250+', label: 'Threats Analyzed', icon: AlertTriangle },
     { number: '99.9%', label: 'Uptime SLA', icon: CheckCircle },
-    { number: '100K+', label: 'Organizations', icon: Users },
+    { number: '24/7', label: 'Live Monitoring', icon: Eye },
     { number: '<1sec', label: 'Response Time', icon: Zap }
   ];
 
@@ -214,25 +214,25 @@ const AboutPage = () => {
       <header className="relative z-10 p-6 border-b border-white/10 bg-slate-900/40 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/dashboard')}
             className="flex items-center space-x-2 text-white/80 hover:text-white transition-all duration-300 hover:transform hover:scale-105"
           >
             <ArrowLeft className="w-5 h-5" />
-            <span>Back to Home</span>
+            <span>Back to Dashboard</span>
           </button>
           
           <div className="flex items-center space-x-6">
             <button
-              onClick={() => navigate('/login')}
+              onClick={() => navigate('/settings/users')}
               className="text-slate-300 hover:text-white transition-colors font-medium"
             >
-              Login
+              Settings
             </button>
             <button
-              onClick={() => navigate('/register')}
+              onClick={() => navigate('/dashboard')}
               className="px-6 py-3 bg-gradient-to-r from-white/20 to-blue-500/30 hover:from-white/30 hover:to-blue-400/40 text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-white/20 border border-white/20 backdrop-blur-xl hover:transform hover:scale-105"
             >
-              Get Started
+              Go to Dashboard
             </button>
           </div>
         </div>
@@ -387,23 +387,23 @@ const AboutPage = () => {
               Ready to Experience Next-Gen Security?
             </h2>
             <p className="text-xl text-slate-300/90 mb-12">
-              Join thousands of organizations already protected by CyberGuard AI's Ice Crystal Intelligence
+              Join CyberGuard AI's advanced cybersecurity platform powered by Ice Crystal Intelligence
             </p>
             
             <div className="flex flex-col sm:flex-row gap-6 justify-center">
               <button 
-                onClick={() => navigate('/register')}
+                onClick={() => navigate('/dashboard')}
                 className="px-12 py-5 bg-gradient-to-r from-white/20 to-blue-500/30 hover:from-white/30 hover:to-blue-400/40 text-white font-bold text-lg rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-xl shadow-white/20 border-2 border-white/20 backdrop-blur-xl hover:border-white/30"
               >
                 <Sparkles className="w-5 h-5 mr-2 inline animate-pulse" />
-                Start Free Trial
+                Explore Features
               </button>
               <button 
-                onClick={() => navigate('/login')}
+                onClick={() => navigate('/settings/users')}
                 className="px-12 py-5 bg-slate-900/60 border-2 border-white/20 backdrop-blur-xl text-white hover:bg-slate-900/80 hover:border-white/30 font-bold text-lg rounded-2xl transition-all duration-300 hover:shadow-xl hover:shadow-white/15 hover:transform hover:scale-105"
               >
-                <Play className="w-5 h-5 mr-2 inline" />
-                Access Platform
+                <Users className="w-5 h-5 mr-2 inline" />
+                Manage Settings
               </button>
             </div>
           </div>

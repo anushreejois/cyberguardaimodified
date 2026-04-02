@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Shield, 
   AlertTriangle, 
@@ -32,10 +32,10 @@ import ThreatVisualizations from '../../components/dashboard/ThreatVisualization
 import CSVAnalytics from '../../components/dashboard/CSVAnalytics';
 import CSVDataProcessor from '../../services/data/csvProcessor';
 import AppLayout from '../../components/common/Layout/AppLayout';
-// REMOVED: import MalwareDetection from '../../components/security/MalwareDetection';
 
 const DashboardPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   
   // State management
   const [user, setUser] = useState(null);
@@ -100,6 +100,16 @@ const DashboardPage = () => {
     localStorage.removeItem('cyberguard_token');
     localStorage.removeItem('cyberguard_user');
     navigate('/');
+  };
+
+  // FIXED: Navigation with proper routing state
+  const handleServiceNavigation = (route, serviceName) => {
+    navigate(route, { 
+      state: { 
+        from: '/dashboard',
+        serviceName: serviceName 
+      } 
+    });
   };
 
   // Data processing utilities
@@ -211,7 +221,7 @@ const DashboardPage = () => {
                 Security Command Center
               </h1>
               <p className="text-slate-300/90 text-lg">
-                Welcome back, {user?.name || 'Security Admin'} • {currentTime.toLocaleTimeString()}
+                Welcome back, {user?.firstName || user?.name || 'Security Admin'} • {currentTime.toLocaleTimeString()}
               </p>
             </div>
 
@@ -254,16 +264,14 @@ const DashboardPage = () => {
               </div>
             </div>
 
-            {/* REMOVED: Malware Detection Section - No longer cluttering dashboard */}
-
-            {/* Quick Actions - Service Navigation */}
+            {/* Quick Actions - Service Navigation - FIXED ROUTING */}
             <div className="mb-12">
               <h2 className="text-2xl font-bold text-white mb-6 text-center">Security Services</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {quickActions.map((action, index) => (
                   <div
                     key={index}
-                    onClick={() => navigate(action.route)}
+                    onClick={() => handleServiceNavigation(action.route, action.title)}
                     className={`group cursor-pointer bg-gradient-to-br ${getColorClasses(action.color)} border-2 backdrop-blur-xl rounded-2xl p-6 transition-all duration-300 hover:transform hover:scale-105 shadow-lg hover:shadow-xl`}
                   >
                     <div className="flex items-center justify-between mb-4">

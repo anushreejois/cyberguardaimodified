@@ -25,6 +25,27 @@ import NetworkMonitorPage from './pages/Network/NetworkMonitorPage';
 import MalwareDetection from './components/security/MalwareDetection';
 import VulnerabilityScanner from './components/security/VulnerabilityScanner';
 
+// ✨ NEW: Import blockchain component
+import BlockchainConnector from './components/blockchain/BlockchainConnector';
+import PortScannerPage from './pages/Network/PortScannerPage';
+
+// ✅ NEW: Import Network Pages
+import NetworkAlertsPage from './pages/Network/NetworkAlertsPage';
+import ConnectionMonitorPage from './pages/Network/ConnectionMonitorPage';
+import BandwidthMonitorPage from './pages/Network/BandwidthMonitorPage';
+
+// 📊 NEW: Import Analytics Dashboard (Phase 1)
+import AnalyticsDashboardPage from './pages/Analytics/AnalyticsDashboardPage';
+
+// 📋 NEW: Import Security Reports (AI & Analytics Section)
+import SecurityReportsPage from './pages/Security/SecurityReportsPage';
+
+// 🚨 NEW: Import Incident Response (AI & Analytics Section)
+import IncidentResponsePage from './pages/Security/IncidentResponsePage';
+
+import Users from './pages/Settings/Users';
+import SystemConfig from './pages/Settings/SystemConfig';
+
 // Enhanced 404 Component
 const NotFoundPage = () => (
   <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-cyan-50 to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
@@ -71,7 +92,6 @@ const MalwareDetectionPage = () => (
           Advanced threat detection and malware analysis powered by CSV data
         </p>
       </header>
-
       <MalwareDetection />
     </div>
   </div>
@@ -97,8 +117,32 @@ const VulnerabilityAssessmentPage = () => (
           Comprehensive CVE analysis and vulnerability management powered by your threat intelligence
         </p>
       </header>
-
       <VulnerabilityScanner />
+    </div>
+  </div>
+);
+
+// ✨ NEW: Standalone Blockchain Connection Page
+const BlockchainConnectionPage = () => (
+  <div className="min-h-screen bg-gradient-to-br from-blue-50 via-slate-50 to-cyan-50 dark:from-slate-900 dark:via-blue-900 dark:to-slate-900 p-6">
+    <div className="max-w-7xl mx-auto">
+      <header className="mb-8">
+        <div className="flex items-center gap-4 mb-4">
+          <button
+            onClick={() => window.history.back()}
+            className="inline-flex items-components px-4 py-2 bg-blue-200 hover:bg-blue-300 dark:bg-blue-700 dark:hover:bg-blue-600 text-blue-700 dark:text-blue-300 rounded-lg transition-colors duration-200"
+          >
+            ← Back
+          </button>
+        </div>
+        <h1 className="text-3xl font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-3">
+          🔗 Blockchain Wallet Connection
+        </h1>
+        <p className="text-slate-600 dark:text-slate-400">
+          Connect your MetaMask wallet to unlock blockchain-powered security features
+        </p>
+      </header>
+      <BlockchainConnector />
     </div>
   </div>
 );
@@ -145,20 +189,33 @@ function App() {
           <Route path="/analytics" element={<AdvancedAnalyticsPage />} />
           <Route path="/intelligence" element={<ThreatIntelligenceHub />} />
           
-          {/* 🤖 AI Assistant Routes */}
+          {/* 🤖 AI & ANALYTICS SECTION ROUTES */}
           <Route path="/ai-assistant" element={<AssistantPage />} />
+          <Route path="/security-reports" element={<SecurityReportsPage />} /> {/* ✅ Security Reports under AI & Analytics */}
+          <Route path="/incident-response" element={<IncidentResponsePage />} /> {/* ✅ NEW: Incident Response under AI & Analytics */}
+          
+          {/* 📊 NEW: DEDICATED ANALYTICS DASHBOARD (PHASE 1) */}
+          <Route path="/analytics-dashboard" element={<AnalyticsDashboardPage />} />
+          <Route path="/dashboard/analytics" element={<AnalyticsDashboardPage />} />
+          <Route path="/security/analytics-dashboard" element={<AnalyticsDashboardPage />} />
           
           {/* 🔍 Scanner & Monitoring Routes */}
           <Route path="/url-checker" element={<URLCheckerPage />} />
           <Route path="/web-scanner" element={<WebScannerPage />} />
           <Route path="/network-monitor" element={<NetworkMonitorPage />} />
           
-          {/* ✨ NEW: SECURITY SCANNER STANDALONE ROUTES */}
+          {/* ✨ SECURITY SCANNER STANDALONE ROUTES */}
           <Route path="/malware" element={<MalwareDetectionPage />} />
           <Route path="/malware-detection" element={<MalwareDetectionPage />} />
           <Route path="/vulnerability" element={<VulnerabilityAssessmentPage />} />
           <Route path="/vulnerability-scanner" element={<VulnerabilityAssessmentPage />} />
           <Route path="/vulnerability-assessment" element={<VulnerabilityAssessmentPage />} />
+          
+          {/* 🔗 NEW: BLOCKCHAIN ROUTES */}
+          <Route path="/blockchain" element={<BlockchainConnectionPage />} />
+          <Route path="/blockchain/connect" element={<BlockchainConnectionPage />} />
+          <Route path="/blockchain/wallet" element={<BlockchainConnectionPage />} />
+          <Route path="/wallet" element={<BlockchainConnectionPage />} />
           
           {/* 🛡️ Alternative Security Routes */}
           <Route path="/security/monitoring" element={<MonitoringPage />} />
@@ -167,6 +224,9 @@ function App() {
           <Route path="/security/intelligence" element={<ThreatIntelligenceHub />} />
           <Route path="/security/malware" element={<MalwareDetectionPage />} />
           <Route path="/security/vulnerability" element={<VulnerabilityAssessmentPage />} />
+          <Route path="/security/blockchain" element={<BlockchainConnectionPage />} />
+          <Route path="/security/reports" element={<SecurityReportsPage />} /> {/* ✅ Alternative route */}
+          <Route path="/security/incidents" element={<IncidentResponsePage />} /> {/* ✅ NEW: Alternative route */}
           
           {/* 🔍 Scanner Alternative Routes */}
           <Route path="/scanner/url" element={<URLCheckerPage />} />
@@ -175,8 +235,29 @@ function App() {
           <Route path="/scanner/vulnerability" element={<VulnerabilityAssessmentPage />} />
           <Route path="/network/monitor" element={<NetworkMonitorPage />} />
           
+          {/* ✅ COMPLETE NETWORK MONITOR ROUTES */}
+          <Route path="/ports" element={<PortScannerPage />} />
+          <Route path="/network/port-scanner" element={<PortScannerPage />} />
+          <Route path="/network/alerts" element={<NetworkAlertsPage />} />
+          <Route path="/network/connections" element={<ConnectionMonitorPage />} />
+          <Route path="/network/bandwidth" element={<BandwidthMonitorPage />} />
+          
+          {/* 🔍 Connection Monitor Alternative Routes */}
+          <Route path="/connections" element={<ConnectionMonitorPage />} />
+          <Route path="/connection-monitor" element={<ConnectionMonitorPage />} />
+          <Route path="/network-connections" element={<ConnectionMonitorPage />} />
+          
+          {/* 📊 Bandwidth Monitor Alternative Routes */}
+          <Route path="/bandwidth" element={<BandwidthMonitorPage />} />
+          <Route path="/bandwidth-monitor" element={<BandwidthMonitorPage />} />
+          <Route path="/bandwidth-analysis" element={<BandwidthMonitorPage />} />
+          <Route path="/network-bandwidth" element={<BandwidthMonitorPage />} />
+          
           {/* 🤖 AI Alternative Routes */}
           <Route path="/ai/assistant" element={<AssistantPage />} />
+          <Route path="/settings/users" element={<Users />} />
+          <Route path="/settings/config" element={<SystemConfig />} />
+
           
           {/* Enhanced 404 Fallback */}
           <Route path="*" element={<NotFoundPage />} />
