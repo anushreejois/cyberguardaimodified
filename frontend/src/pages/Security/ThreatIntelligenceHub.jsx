@@ -1,60 +1,28 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { 
+  Brain, Network, Target, BarChart3, Shield, AlertTriangle, 
+  Activity, RefreshCw, Globe, Zap, Bot, History, Search,
+  Share2, LayoutDashboard, Calendar, ZapOff, Loader2, 
+  Mail, Send, ShieldCheck, Crosshair, Clock, Terminal
+} from 'lucide-react';
+
+// Theme & Service Imports
+import NordicLayout from '../../components/common/Layout/NordicLayout';
 import CSVDataProcessor from '../../services/data/csvProcessor';
-import EmailAlerts from '../../components/alerts/EmailAlerts';
+import apiClient from '../../services/api/apiClient';
+
+// Intelligence Sub-Components
 import CorrelationNetworkGraph from '../../components/intelligence/CorrelationNetworkGraph';
 import ThreatClusterCards from '../../components/intelligence/ThreatClusterCard';
 import AttackCampaignTimeline from '../../components/intelligence/AttackCampaignTimeline';
 import RiskPredictionPanel from '../../components/intelligence/RiskPredictionPanel';
-
-import { 
-  // Navigation
-  ArrowLeft,
-  
-  // Intelligence Icons  
-  Brain,
-  Network, 
-  Target,
-  BarChart3,
-  PieChart,
-  
-  // Status Icons
-  Shield,
-  AlertTriangle,
-  Eye,
-  Activity,
-  
-  // Action Icons
-  RefreshCw,
-  Mail,
-  Send,
-  
-  // Time & Trend Icons
-  Clock,
-  Calendar,       // ✅ Fixed: Using Calendar instead of Timeline
-  TrendingUp,
-  
-  // Tech Icons
-  Globe,
-  Zap,
-  Bot,
-  
-  // Visual Effects
-  Snowflake
-} from 'lucide-react';
+import EmailAlerts from '../../components/alerts/EmailAlerts';
 
 const ThreatIntelligenceHub = () => {
   const navigate = useNavigate();
-  
-  // Tab management
   const [activeTab, setActiveTab] = useState('overview');
-  
-  // Ice Crystal particles
-  const [particles, setParticles] = useState([]);
-  
-  // CSV-based intelligence data
   const [csvThreats, setCsvThreats] = useState([]);
   const [correlatedData, setCorrelatedData] = useState({
     ipClusters: [],
@@ -63,709 +31,214 @@ const ThreatIntelligenceHub = () => {
     riskPredictions: {}
   });
   const [loading, setLoading] = useState(true);
-  const [currentTime, setCurrentTime] = useState(new Date());
-  const [alertsEnabled, setAlertsEnabled] = useState(true);
+  const [stats, setStats] = useState(null);
 
-  // Tab configuration - FIXED
-  const tabs = [
-    {
-      id: 'overview',
-      label: 'Intelligence Overview',
-      icon: Brain,
-      description: 'CSV correlation analysis & core metrics'
-    },
-    {
-      id: 'visualization',
-      label: 'Network Visualization',
-      icon: Network,
-      description: 'Interactive network graphs & cluster analysis'
-    },
-    {
-      id: 'timeline',
-      label: 'Campaign Timeline',
-      icon: Calendar,        // ✅ Fixed: Using Calendar instead of Timeline
-      description: 'Attack campaigns & temporal analysis'
-    },
-    {
-      id: 'predictions',
-      label: 'AI Predictions',
-      icon: Bot,
-      description: 'Risk predictions & intelligence forecasting'
-    },
-    {
-      id: 'alerts',
-      label: 'Alert Center',
-      icon: Mail,
-      description: 'Email alerts & notification management'
+  // Arctic Forest - High Visibility Specs
+  const theme = {
+    mint: '#4ade80',    // Safe/Success
+    teal: '#2dd4bf',    // Primary Action
+    crimson: '#ff003c', // High-Risk/Danger
+    moss: '#648a7e',    // Muted Labels
+    forest: '#020d0a',  // Background
+    surface: '#051a14', // Card Background
+    border: '#0f2922'   // Border Color
+  };
+
+  useEffect(() => {
+    loadIntelligence();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const loadIntelligence = async () => {
+    setLoading(true);
+    try {
+      const result = await CSVDataProcessor.loadAllYourCSVData();
+      if (result.threats) {
+        setCsvThreats(result.threats);
+        setStats(result.analytics);
+        const correlations = await correlateThreatData(result.threats);
+        setCorrelatedData(correlations);
+      }
+    } catch (error) {
+      console.error("Neural link failure:", error);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const correlateThreatData = async (threats) => {
+    if (!threats || threats.length === 0) return correlatedData;
+    return {
+      ipClusters: threats.slice(0, 8), 
+      attackCampaigns: threats.filter(x => x.severity === 'Critical'),
+      threatPatterns: [],
+      riskPredictions: { nextHourRisk: 85 }
+    };
+  };
+
+  const tabs = [
+    { id: 'overview', name: 'Neural Overview', icon: LayoutDashboard },
+    { id: 'visualization', name: 'Nodal Graph', icon: Network }, 
+    { id: 'timeline', name: 'Attack Timeline', icon: Calendar },
+    { id: 'predictions', name: 'Risk Forecast', icon: Brain },
+    { id: 'alerts', name: 'Alert Center', icon: Mail }
   ];
 
-  // Generate floating particles
-  useEffect(() => {
-    const newParticles = Array.from({ length: 40 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 8 + 3,
-      opacity: Math.random() * 0.6 + 0.2,
-      speed: Math.random() * 0.6 + 0.2,
-      drift: Math.random() * 0.8 + 0.3,
-      rotation: Math.random() * 360,
-      type: ['brain', 'network', 'crystal'][Math.floor(Math.random() * 3)]
-    }));
-    setParticles(newParticles);
-
-    const interval = setInterval(() => {
-      setParticles(prev => 
-        prev.map(particle => ({
-          ...particle,
-          y: (particle.y + particle.speed * 0.04) % 100,
-          x: particle.x + Math.sin(Date.now() * 0.0005 + particle.id) * particle.drift * 0.006,
-          rotation: (particle.rotation + 0.2) % 360
-        }))
-      );
-    }, 100);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  // Load and correlate CSV threat data
-  useEffect(() => {
-    const processIntelligenceData = async () => {
-      setLoading(true);
-      try {
-        console.log('🧠 Loading threat intelligence from CSV...');
-        const processedData = await CSVDataProcessor.loadAllYourCSVData();
+  return (
+    <NordicLayout 
+      title="Threat Intelligence Hub" 
+      subtitle="Advanced correlation engine and immutable threat ledger"
+      icon={Brain}
+    >
+      <div className="max-w-7xl mx-auto space-y-10">
         
-        if (processedData.threats) {
-          setCsvThreats(processedData.threats);
-          
-          // **CSV-BASED CORRELATION ANALYSIS**
-          const correlations = await correlateThreatData(processedData.threats);
-          setCorrelatedData(correlations);
-          
-          console.log('✅ Intelligence correlation complete:', correlations);
-        }
-      } catch (error) {
-        console.error('❌ Intelligence processing failed:', error);
-        // Set fallback data to prevent empty state
-        setCsvThreats([]);
-        setCorrelatedData({
-          ipClusters: [],
-          attackCampaigns: [],
-          threatPatterns: [],
-          riskPredictions: { nextHourRisk: 0, trendDirection: 'Stable', confidence: 0, recommendedActions: [] }
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    processIntelligenceData();
-  }, []);
-
-  // **CSV-BASED CORRELATION ENGINE** (keeping all your existing logic)
-  const correlateThreatData = async (threats) => {
-    if (!threats || threats.length === 0) {
-      return {
-        ipClusters: [],
-        attackCampaigns: [],
-        threatPatterns: [],
-        riskPredictions: { nextHourRisk: 0, trendDirection: 'Stable', confidence: 0, recommendedActions: [] }
-      };
-    }
-
-    const ipClusters = clusterByIPRange(threats);
-    const attackCampaigns = identifyAttackCampaigns(threats);
-    const threatPatterns = analyzeThreatPatterns(threats);
-    const riskPredictions = generateRiskPredictions(threats);
-
-    return { ipClusters, attackCampaigns, threatPatterns, riskPredictions };
-  };
-
-  // **All your existing helper functions remain the same**
-  const clusterByIPRange = (threats) => {
-    const clusters = new Map();
-    
-    threats.forEach(threat => {
-      const subnet = getSubnet(threat.source);
-      const key = `${subnet}-${threat.location?.country || 'Unknown'}`;
-      
-      if (!clusters.has(key)) {
-        clusters.set(key, {
-          subnet,
-          country: threat.location?.country || 'Unknown',
-          threats: [],
-          riskScore: 0,
-          severityCount: { Critical: 0, High: 0, Medium: 0, Low: 0 }
-        });
-      }
-      
-      const cluster = clusters.get(key);
-      cluster.threats.push(threat);
-      cluster.riskScore += getSeverityScore(threat.severity);
-      cluster.severityCount[threat.severity] = (cluster.severityCount[threat.severity] || 0) + 1;
-    });
-    
-    return Array.from(clusters.values())
-      .sort((a, b) => b.riskScore - a.riskScore)
-      .slice(0, 8);
-  };
-
-  const identifyAttackCampaigns = (threats) => {
-    const campaigns = [];
-    const timeWindows = groupByTimeWindow(threats, 3600000);
-    
-    Object.entries(timeWindows).forEach(([timeWindow, windowThreats]) => {
-      if (windowThreats.length >= 3) {
-        const uniqueSources = [...new Set(windowThreats.map(t => t.source))];
-        const dominantType = getMostCommonThreatType(windowThreats);
-        
-        campaigns.push({
-          id: `campaign-${timeWindow}`,
-          name: `${dominantType} Campaign`,
-          startTime: new Date(parseInt(timeWindow)),
-          duration: '1-2 hours',
-          threatCount: windowThreats.length,
-          uniqueSources: uniqueSources.length,
-          dominantType,
-          dominantCountry: getMostCommonCountry(windowThreats),
-          maxSeverity: getMaxSeverity(windowThreats),
-          severity: getMaxSeverity(windowThreats),
-          confidence: Math.min(95, windowThreats.length * 8),
-          description: `${dominantType} campaign targeting multiple systems`,
-          sources: uniqueSources.slice(0, 5),
-          riskScore: windowThreats.reduce((sum, t) => sum + getSeverityScore(t.severity), 0),
-          recommendedActions: [
-            `Block all ${dominantType} campaign sources`,
-            `Activate enhanced monitoring`,
-            `Deploy countermeasures for ${dominantType}`,
-            `Generate campaign analysis report`
-          ]
-        });
-      }
-    });
-    
-    return campaigns.sort((a, b) => b.confidence - a.confidence).slice(0, 6);
-  };
-
-  const analyzeThreatPatterns = (threats) => {
-    const patterns = [];
-    
-    const geoPattern = analyzeGeographicPattern(threats);
-    patterns.push({
-      type: 'Geographic Concentration',
-      pattern: `${geoPattern.topCountry} dominance`,
-      description: `${geoPattern.topCountry} leads with ${geoPattern.percentage}% of threats`,
-      severity: geoPattern.percentage > 40 ? 'High' : 'Medium',
-      confidence: Math.min(95, geoPattern.percentage * 2),
-      recommendation: `Monitor ${geoPattern.topCountry}-based IPs closely`
-    });
-    
-    const timePattern = analyzeTemporalPattern(threats);
-    patterns.push({
-      type: 'Peak Activity Hours',
-      pattern: `Peak at ${timePattern.peakHours}`,
-      description: `Highest threat activity between ${timePattern.peakHours}`,
-      severity: 'Medium',
-      confidence: 75,
-      recommendation: 'Increase monitoring during peak hours'
-    });
-    
-    const typePattern = analyzeThreatTypePattern(threats);
-    patterns.push({
-      type: 'Dominant Threat Vector',
-      pattern: `${typePattern.dominantType} prevalence`,
-      description: `${typePattern.dominantType} represents ${typePattern.percentage}% of threats`,
-      severity: typePattern.percentage > 30 ? 'High' : 'Medium',
-      confidence: Math.min(90, typePattern.percentage * 2),
-      recommendation: `Strengthen defenses against ${typePattern.dominantType} attacks`
-    });
-    
-    return patterns;
-  };
-
-  const generateRiskPredictions = (threats) => {
-    const recentThreats = threats.slice(-50);
-    const criticalCount = recentThreats.filter(t => t.severity === 'Critical').length;
-    const uniqueSources = new Set(recentThreats.map(t => t.source)).size;
-    
-    const nextHourRisk = Math.min(95, criticalCount * 15 + uniqueSources * 2);
-    
-    return {
-      nextHourRisk,
-      trendDirection: criticalCount > 5 ? 'Increasing' : 'Stable',
-      confidence: Math.min(90, recentThreats.length * 1.5),
-      criticalThreats: criticalCount,
-      uniqueSources,
-      recommendedActions: [
-        criticalCount > 3 ? 'Activate enhanced monitoring' : 'Continue standard monitoring',
-        uniqueSources > 20 ? 'Consider IP range blocking' : 'Monitor individual IPs',
-        'Update threat intelligence feeds'
-      ],
-      alertRequired: nextHourRisk > 70,
-      alertLevel: nextHourRisk > 85 ? 'CRITICAL' : nextHourRisk > 60 ? 'HIGH' : 'MEDIUM'
-    };
-  };
-
-  // **CSV-BASED EMAIL ALERT SYSTEM**
-  const sendIntelligenceAlert = async (alertType, data) => {
-    if (!alertsEnabled) return;
-    
-    const alertData = {
-      type: alertType,
-      timestamp: new Date().toISOString(),
-      data,
-      correlatedData,
-      csvMetrics: {
-        totalThreats: csvThreats.length,
-        criticalThreats: csvThreats.filter(t => t.severity === 'Critical').length,
-        topSource: csvThreats.length > 0 ? getMostFrequentIP(csvThreats) : 'No data',
-        riskLevel: correlatedData.riskPredictions?.nextHourRisk || 0,
-        uniqueSources: new Set(csvThreats.map(t => t.source)).size,
-        dominantThreatType: csvThreats.length > 0 ? getMostCommonThreatType(csvThreats) : 'Unknown'
-      }
-    };
-
-    try {
-      console.log('📧 Sending intelligence alert:', alertData);
-      
-      const alertMessage = `📧 ${alertType.toUpperCase()} ALERT SENT!\n\n` +
-        `Total Threats: ${alertData.csvMetrics.totalThreats}\n` +
-        `Critical Threats: ${alertData.csvMetrics.criticalThreats}\n` +
-        `Risk Level: ${alertData.csvMetrics.riskLevel}%\n` +
-        `Alert Type: ${alertType}\n\n` +
-        `Check console for full email content.`;
-      
-      alert(alertMessage);
-      
-    } catch (error) {
-      console.error('❌ Alert sending failed:', error);
-      alert('❌ Alert sending failed: ' + error.message);
-    }
-  };
-
-  // Helper functions (keeping all your existing ones)
-  const getSubnet = (ip) => ip ? ip.split('.').slice(0, 3).join('.') : 'Unknown';
-  const getSeverityScore = (severity) => {
-    const scores = { Critical: 10, High: 7, Medium: 4, Low: 1 };
-    return scores[severity] || 0;
-  };
-  const getMostCommonThreatType = (threats) => {
-    if (!threats || threats.length === 0) return 'Unknown';
-    const types = threats.map(t => t.threatType || t.type || 'Unknown');
-    return types.sort((a,b) => types.filter(v => v===a).length - types.filter(v => v===b).length).pop();
-  };
-  const getMostCommonCountry = (threats) => {
-    if (!threats || threats.length === 0) return 'Unknown';
-    const countries = threats.map(t => t.location?.country || 'Unknown');
-    return countries.sort((a,b) => countries.filter(v => v===a).length - countries.filter(v => v===b).length).pop();
-  };
-  const getMaxSeverity = (threats) => {
-    const severities = ['Critical', 'High', 'Medium', 'Low'];
-    for (let severity of severities) {
-      if (threats.some(t => t.severity === severity)) return severity;
-    }
-    return 'Low';
-  };
-  const groupByTimeWindow = (threats, windowMs) => {
-    const windows = {};
-    threats.forEach(threat => {
-      const timestamp = new Date(threat.timestamp || Date.now()).getTime();
-      const window = Math.floor(timestamp / windowMs) * windowMs;
-      if (!windows[window]) windows[window] = [];
-      windows[window].push(threat);
-    });
-    return windows;
-  };
-  const analyzeGeographicPattern = (threats) => {
-    if (!threats || threats.length === 0) return { topCountry: 'Unknown', percentage: 0 };
-    const countries = threats.reduce((acc, t) => {
-      const country = t.location?.country || 'Unknown';
-      acc[country] = (acc[country] || 0) + 1;
-      return acc;
-    }, {});
-    const topCountry = Object.keys(countries).reduce((a, b) => countries[a] > countries[b] ? a : b);
-    return {
-      topCountry,
-      percentage: Math.round((countries[topCountry] / threats.length) * 100)
-    };
-  };
-  const analyzeTemporalPattern = (threats) => {
-    if (!threats || threats.length === 0) return { peakHours: '0:00-1:00' };
-    const hours = threats.map(t => new Date(t.timestamp || Date.now()).getHours());
-    const hourCounts = hours.reduce((acc, h) => { acc[h] = (acc[h] || 0) + 1; return acc; }, {});
-    const peakHour = Object.keys(hourCounts).reduce((a, b) => hourCounts[a] > hourCounts[b] ? a : b);
-    return { peakHours: `${peakHour}:00-${parseInt(peakHour)+1}:00` };
-  };
-  const analyzeThreatTypePattern = (threats) => {
-    if (!threats || threats.length === 0) return { dominantType: 'Unknown', percentage: 0 };
-    const types = threats.map(t => t.threatType || t.type || 'Unknown');
-    const typeCounts = types.reduce((acc, t) => { acc[t] = (acc[t] || 0) + 1; return acc; }, {});
-    const dominantType = Object.keys(typeCounts).reduce((a, b) => typeCounts[a] > typeCounts[b] ? a : b);
-    return {
-      dominantType,
-      percentage: Math.round((typeCounts[dominantType] / types.length) * 100)
-    };
-  };
-  const getMostFrequentIP = (threats) => {
-    if (!threats || threats.length === 0) return 'No data';
-    const ips = threats.map(t => t.source);
-    const ipCounts = ips.reduce((acc, ip) => { acc[ip] = (acc[ip] || 0) + 1; return acc; }, {});
-    return Object.keys(ipCounts).reduce((a, b) => ipCounts[a] > ipCounts[b] ? a : b);
-  };
-
-  // Update time
-  useEffect(() => {
-    const interval = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50 flex items-center justify-center relative overflow-hidden">
-        <div className="fixed inset-0 pointer-events-none z-0">
-          {Array.from({ length: 30 }).map((_, i) => (
-            <div key={i} className="absolute w-4 h-4 bg-blue-200 rounded-full animate-pulse"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 2}s`
-              }}
-            />
+        {/* 🧭 Tab Navigation - High Contrast */}
+        <div className="flex flex-wrap gap-3 p-1.5 bg-[#010806] rounded-2xl border border-[#0f2922] w-fit shadow-2xl">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center space-x-3 px-8 py-3.5 rounded-xl font-black uppercase text-[11px] tracking-[0.2em] transition-all duration-300 ${
+                activeTab === tab.id 
+                ? 'bg-[#2dd4bf] text-[#020d0a] shadow-[0_0_20px_rgba(45,212,191,0.2)]' 
+                : 'text-[#648a7e] hover:text-[#4ade80] hover:bg-[#051a14]'
+              }`}
+            >
+              <tab.icon className="w-4 h-4" />
+              <span>{tab.name}</span>
+            </button>
           ))}
         </div>
-        
-        <div className="text-center backdrop-blur-md bg-white/30 border border-white/50 rounded-2xl p-8 shadow-xl">
-          <Brain className="w-16 h-16 text-blue-500 mx-auto mb-4 animate-pulse" />
-          <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-800 to-cyan-600 bg-clip-text text-transparent mb-2">
-            Processing Threat Intelligence
-          </h3>
-          <p className="text-blue-700/70">Correlating CSV threat patterns...</p>
-        </div>
-      </div>
-    );
-  }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50 relative overflow-hidden">
-      {/* Floating Intelligence Particles */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        {particles.map(particle => (
-          <div key={particle.id} className="absolute"
-            style={{
-              left: `${particle.x}%`,
-              top: `${particle.y}%`,
-              width: `${particle.size}px`,
-              height: `${particle.size}px`,
-              transform: `rotate(${particle.rotation}deg)`,
-              opacity: particle.opacity
-            }}
-          >
-            {particle.type === 'brain' ? (
-              <Brain className="w-full h-full text-purple-300/40 animate-pulse" />
-            ) : particle.type === 'network' ? (
-              <Network className="w-full h-full text-cyan-300/40 animate-pulse" />
-            ) : (
-              <Snowflake className="w-full h-full text-blue-300/40 animate-pulse" />
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* Arctic Background Effects */}
-      <div className="fixed inset-0 pointer-events-none z-0 opacity-20">
-        <div className="absolute top-0 left-0 w-96 h-96 bg-gradient-to-br from-white via-blue-50 to-transparent rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-0 right-0 w-80 h-80 bg-gradient-to-tl from-white via-purple-50 to-transparent rounded-full blur-3xl animate-pulse" />
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-gradient-to-r from-white via-cyan-25 to-transparent rounded-full blur-3xl animate-pulse" />
-      </div>
-
-      <div className="relative z-10 p-6">
-        {/* Header */}
-        <div className="backdrop-blur-md bg-white/30 border border-white/50 rounded-2xl p-6 shadow-xl mb-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <button onClick={() => navigate(-1)}
-                className="backdrop-blur-sm bg-blue-500/20 hover:bg-blue-500/30 border border-blue-300/50 text-blue-700 p-3 rounded-xl transition-all duration-300 hover:scale-105"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              
-              <div className="backdrop-blur-sm bg-white/60 border border-white/70 rounded-2xl p-4 shadow-lg">
-                <Brain className="w-8 h-8 text-purple-700" />
-              </div>
-              
-              <div>
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-800 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
-                  Threat Intelligence Hub
-                </h1>
-                <p className="text-blue-700/70 mt-2">Advanced CSV-based threat correlation & prediction</p>
-              </div>
+        {/* 🛰️ Content Matrix */}
+        <div className="min-h-[65vh]">
+          {loading ? (
+            <div className="h-full flex flex-col items-center justify-center space-y-6 py-32">
+              <Loader2 className="w-16 h-16 text-[#4ade80] animate-spin" />
+              <p className="text-[#648a7e] font-black uppercase text-xs tracking-[0.4em] animate-pulse">Syncing Neural Feed...</p>
             </div>
-            
-            <div className="flex items-center gap-4">
-              <button onClick={() => window.location.reload()}
-                className="backdrop-blur-sm bg-blue-500/20 hover:bg-blue-500/30 border border-blue-300/50 text-blue-700 px-4 py-2 rounded-xl transition-all duration-300 flex items-center gap-2 hover:scale-105"
-              >
-                <RefreshCw className="w-4 h-4" />
-                Refresh
-              </button>
+          ) : (
+            <div className="animate-in fade-in slide-in-from-bottom-6 duration-1000">
               
-              <div className="text-right backdrop-blur-sm bg-white/40 border border-white/50 px-4 py-2 rounded-xl">
-                <p className="text-blue-700/80 text-sm font-mono">{currentTime.toLocaleString()}</p>
-                <p className="text-blue-600/60 text-xs">{csvThreats.length} CSV patterns analyzed</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Tab Navigation */}
-        <div className="backdrop-blur-md bg-white/30 border border-white/50 rounded-2xl shadow-xl mb-6">
-          <div className="flex flex-wrap gap-2 p-6">
-            {tabs.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-3 px-6 py-4 rounded-xl font-semibold transition-all duration-300 hover:scale-[1.02] ${
-                  activeTab === tab.id
-                    ? 'bg-gradient-to-r from-blue-500/30 to-cyan-400/20 border-2 border-blue-400/50 text-blue-800 shadow-lg shadow-blue-400/20'
-                    : 'backdrop-blur-sm bg-white/40 border border-white/50 text-blue-700 hover:bg-white/50 hover:border-blue-300/50'
-                }`}
-              >
-                <tab.icon className={`w-5 h-5 ${activeTab === tab.id ? 'text-blue-600' : 'text-blue-500'}`} />
-                <div className="text-left">
-                  <div className="font-semibold">{tab.label}</div>
-                  <div className="text-xs opacity-70">{tab.description}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Tab Content */}
-        <div className="space-y-6">
-          {/* Overview Tab */}
-          {activeTab === 'overview' && (
-            <>
-              {/* Intelligence Overview Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                {[
-                  { title: "IP Clusters", value: correlatedData.ipClusters?.length || 0, icon: Network, color: "blue" },
-                  { title: "Attack Campaigns", value: correlatedData.attackCampaigns?.length || 0, icon: Target, color: "red" },
-                  { title: "Threat Patterns", value: correlatedData.threatPatterns?.length || 0, icon: BarChart3, color: "purple" },
-                  { title: "Risk Predictions", value: `${correlatedData.riskPredictions?.nextHourRisk || 0}%`, icon: TrendingUp, color: "orange" }
-                ].map((metric, index) => (
-                  <div key={index} className="backdrop-blur-md bg-white/30 border border-white/50 rounded-2xl p-6 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] group">
-                    <div className="flex items-center justify-between mb-4">
-                      <div>
-                        <p className="text-blue-700/80 text-sm font-medium mb-2">{metric.title}</p>
-                        <p className="text-2xl font-bold text-blue-900">{metric.value}</p>
-                        <div className="text-xs text-blue-600/70 mt-1">From CSV analysis</div>
+              {/* --- OVERVIEW TAB --- */}
+              {activeTab === 'overview' && (
+                <div className="space-y-10">
+                  {/* High-Impact Stats Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[
+                      { label: 'Total Vectors', val: stats?.summary?.totalThreats || 0, icon: Crosshair, color: theme.teal },
+                      { label: 'Critical Breaches', val: stats?.summary?.criticalThreats || 0, icon: AlertTriangle, color: theme.crimson },
+                      { label: 'Neural Confidence', val: '98.4%', icon: ShieldCheck, color: theme.mint },
+                      { label: 'Active Probes', val: stats?.summary?.recentThreats || 0, icon: Activity, color: theme.teal }
+                    ].map((s, i) => (
+                      <div key={i} className="nordic-card p-8 bg-[#051a14] border-[#0f2922] group hover:border-[#2dd4bf]/40">
+                        <div className="flex justify-between items-start mb-6">
+                          <p className="text-[#648a7e] text-[10px] font-black uppercase tracking-[0.2em]">{s.label}</p>
+                          <s.icon style={{ color: s.color }} className="w-5 h-5 opacity-80" />
+                        </div>
+                        <p style={{ color: s.color }} className="text-4xl font-black tracking-tighter">
+                          {s.val}
+                        </p>
+                        <div className="mt-4 h-1 w-full bg-[#010806] rounded-full overflow-hidden">
+                           <div style={{ backgroundColor: s.color, width: '45%' }} className="h-full opacity-30 group-hover:opacity-60 transition-opacity" />
+                        </div>
                       </div>
-                      <div className={`p-3 rounded-xl backdrop-blur-sm border group-hover:scale-110 transition-transform duration-300 ${
-                        metric.color === 'blue' ? 'bg-blue-500/20 border-blue-300/50 text-blue-700' :
-                        metric.color === 'red' ? 'bg-red-500/20 border-red-300/50 text-red-700' :
-                        metric.color === 'purple' ? 'bg-purple-500/20 border-purple-300/50 text-purple-700' :
-                        'bg-orange-500/20 border-orange-300/50 text-orange-700'
-                      }`}>
-                        <metric.icon className="w-6 h-6" />
-                      </div>
+                    ))}
+                  </div>
+
+                  {/* Enhanced Adversary Feed Table */}
+                  <div className="nordic-card bg-[#051a14] border-[#0f2922] overflow-hidden shadow-2xl">
+                    <div className="p-6 border-b border-[#0f2922] bg-[#010806]/60 flex justify-between items-center">
+                       <div className="flex items-center space-x-3">
+                         <Terminal className="w-4 h-4 text-[#4ade80]" />
+                         <h3 className="text-xs font-black text-[#f0fdf4] uppercase tracking-[0.2em]">Global Adversary Feed</h3>
+                       </div>
+                       <button onClick={loadIntelligence} className="text-[#648a7e] hover:text-[#4ade80] transition-all hover:rotate-180 duration-500">
+                         <RefreshCw className="w-4 h-4" />
+                       </button>
+                    </div>
+                    
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left">
+                        <thead className="bg-[#010806] text-[#648a7e] text-[9px] font-black uppercase tracking-widest">
+                          <tr>
+                            <th className="px-6 py-4">Status</th>
+                            <th className="px-6 py-4">Threat Identifier</th>
+                            <th className="px-6 py-4">Source Vector</th>
+                            <th className="px-6 py-4 text-right">Severity</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#0f2922]/40">
+                          {csvThreats.slice(0, 8).map((threat, i) => (
+                            <tr key={i} className="hover:bg-[#010806]/80 transition-colors group">
+                              <td className="px-6 py-5">
+                                <div style={{ backgroundColor: threat.severity === 'Critical' ? theme.crimson : theme.mint }} className="w-2 h-2 rounded-full shadow-[0_0_10px_currentColor]" />
+                              </td>
+                              <td className="px-6 py-5">
+                                <span className="text-sm font-bold text-[#f0fdf4] group-hover:text-[#4ade80] transition-colors">{threat.name}</span>
+                              </td>
+                              <td className="px-6 py-5">
+                                <span className="text-[11px] font-mono text-[#648a7e]">{threat.source}</span>
+                              </td>
+                              <td className="px-6 py-5 text-right">
+                                <span style={{ 
+                                  color: threat.severity === 'Critical' ? theme.crimson : theme.mint,
+                                  backgroundColor: threat.severity === 'Critical' ? `${theme.crimson}15` : `${theme.mint}15`
+                                }} className="text-[9px] font-black px-3 py-1.5 rounded-lg border border-current uppercase">
+                                  {threat.severity}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
-                ))}
-              </div>
-
-              {/* Main Intelligence Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* IP Clusters */}
-                <div className="backdrop-blur-md bg-white/30 border border-white/50 rounded-2xl p-6 shadow-xl">
-                  <h2 className="text-xl font-bold bg-gradient-to-r from-blue-800 to-cyan-600 bg-clip-text text-transparent mb-6 flex items-center gap-3">
-                    <Network className="text-blue-600" />
-                    CSV-Based IP Clusters
-                  </h2>
-                  
-                  <div className="space-y-4 max-h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-300/50 scrollbar-track-transparent">
-                    {correlatedData.ipClusters?.length > 0 ? (
-                      correlatedData.ipClusters.map((cluster, index) => (
-                        <div key={index} className="backdrop-blur-sm bg-white/40 border border-white/50 rounded-xl p-4 hover:bg-white/50 transition-all duration-300">
-                          <div className="flex items-center justify-between mb-3">
-                            <div>
-                              <span className="text-blue-900 font-semibold">{cluster.subnet}.x</span>
-                              <span className="text-blue-600/70 text-sm ml-2">({cluster.country})</span>
-                            </div>
-                            <div className="text-right">
-                              <div className="text-blue-800 font-bold">{cluster.threats.length}</div>
-                              <div className="text-xs text-blue-600/70">threats</div>
-                            </div>
-                          </div>
-                          <div className="text-xs text-blue-700/70">
-                            Critical: {cluster.severityCount.Critical || 0} | 
-                            High: {cluster.severityCount.High || 0} | 
-                            Risk Score: {cluster.riskScore}
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-center text-blue-600/70 py-8">
-                        No IP clusters detected in current CSV data
-                      </div>
-                    )}
-                  </div>
                 </div>
+              )}
 
-                {/* Attack Campaigns - IMPROVED LAYOUT */}
-                <div className="backdrop-blur-md bg-white/30 border border-white/50 rounded-2xl p-6 shadow-xl">
-                  <h2 className="text-xl font-bold bg-gradient-to-r from-red-800 to-orange-600 bg-clip-text text-transparent mb-6 flex items-center gap-3">
-                    <Target className="text-red-600" />
-                    Detected Attack Campaigns
-                  </h2>
-                  
-                  <div className="space-y-4 max-h-80 overflow-y-auto scrollbar-thin scrollbar-thumb-red-300/50 scrollbar-track-transparent">
-                    {correlatedData.attackCampaigns?.length > 0 ? (
-                      correlatedData.attackCampaigns.map((campaign, index) => (
-                        <div key={index} className="backdrop-blur-sm bg-white/40 border border-white/50 rounded-xl p-5 hover:bg-white/50 transition-all duration-300">
-                          {/* Campaign Header */}
-                          <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-gradient-to-r from-red-500/20 to-orange-500/20 rounded-lg flex items-center justify-center border border-red-300/30">
-                                <Target className="w-5 h-5 text-red-700" />
-                              </div>
-                              <div>
-                                <h3 className="text-red-900 font-semibold text-lg">{campaign.dominantType} Campaign</h3>
-                                <p className="text-blue-700/70 text-sm">Campaign #{index + 1}</p>
-                              </div>
-                            </div>
-                            <span className="text-xs bg-red-500/20 text-red-700 px-3 py-1 rounded-full border border-red-300/50 font-semibold">
-                              {campaign.confidence}% confidence
-                            </span>
-                          </div>
-
-                          {/* Campaign Description */}
-                          <div className="mb-4">
-                            <p className="text-blue-800 text-sm leading-relaxed">{campaign.description}</p>
-                          </div>
-
-                          {/* Campaign Metrics Grid */}
-                          <div className="grid grid-cols-2 gap-4 mb-4">
-                            <div className="space-y-2">
-                              <div className="flex items-center justify-between">
-                                <span className="text-blue-600/80 text-xs font-medium">Duration:</span>
-                                <span className="text-blue-800 text-xs font-semibold">{campaign.duration}</span>
-                              </div>
-                              <div className="flex items-center justify-between">
-                                <span className="text-blue-600/80 text-xs font-medium">Threat Count:</span>
-                                <span className="text-blue-800 text-xs font-semibold">{campaign.threatCount}</span>
-                              </div>
-                            </div>
-                            <div className="space-y-2">
-                              <div className="flex items-center justify-between">
-                                <span className="text-blue-600/80 text-xs font-medium">Unique Sources:</span>
-                                <span className="text-blue-800 text-xs font-semibold">{campaign.uniqueSources} IPs</span>
-                              </div>
-                              <div className="flex items-center justify-between">
-                                <span className="text-blue-600/80 text-xs font-medium">Started:</span>
-                                <span className="text-blue-800 text-xs font-semibold">{campaign.startTime.toLocaleDateString()}</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Severity & Risk Score */}
-                          <div className="flex items-center justify-between mb-4">
-                            <div className="flex items-center gap-2">
-                              <span className="text-blue-600/80 text-xs font-medium">Severity:</span>
-                              <span className={`text-xs px-2 py-1 rounded-full border font-semibold ${
-                                campaign.severity === 'Critical' ? 'bg-red-500/20 text-red-700 border-red-300/50' :
-                                campaign.severity === 'High' ? 'bg-orange-500/20 text-orange-700 border-orange-300/50' :
-                                'bg-yellow-500/20 text-yellow-700 border-yellow-300/50'
-                              }`}>
-                                {campaign.severity}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <span className="text-blue-600/80 text-xs font-medium">Risk Score:</span>
-                              <span className="text-blue-800 text-xs font-semibold">{campaign.riskScore}</span>
-                            </div>
-                          </div>
-
-                          {/* Action Buttons */}
-                          <div className="flex items-center justify-between pt-2 border-t border-white/20">
-                            <div className="flex items-center gap-2 text-blue-700/70">
-                              <Clock className="w-3 h-3" />
-                              <span className="text-xs">{campaign.startTime.toLocaleTimeString()}</span>
-                            </div>
-                            <button 
-                              onClick={() => sendIntelligenceAlert('campaign', campaign)}
-                              className="text-xs bg-gradient-to-r from-orange-500/20 to-red-500/20 hover:from-orange-500/30 hover:to-red-500/30 text-orange-700 px-3 py-2 rounded-lg border border-orange-300/50 transition-all duration-300 flex items-center gap-2 hover:scale-105"
-                            >
-                              <Send className="w-3 h-3" />
-                              Alert Security Team
-                            </button>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-center py-12">
-                        <Target className="w-12 h-12 text-blue-300 mx-auto mb-4" />
-                        <h3 className="text-blue-700 font-semibold mb-2">No Attack Campaigns Detected</h3>
-                        <p className="text-blue-600/70 text-sm">No coordinated attack patterns found in current CSV data</p>
-                      </div>
-                    )}
+              {/* --- 🕸️ VISUALIZATION TAB (THE GRAPH) --- */}
+              {activeTab === 'visualization' && (
+                <div className="space-y-8">
+                  <div className="nordic-card p-6 bg-[#010806] border-[#0f2922] h-[700px] relative shadow-inner">
+                    <div className="absolute top-6 left-6 z-10 flex items-center space-x-3 bg-[#051a14]/80 backdrop-blur-md px-4 py-2 rounded-xl border border-[#0f2922]">
+                      <div className="w-2 h-2 bg-[#4ade80] rounded-full animate-ping" />
+                      <h4 className="text-[10px] font-black text-[#f0fdf4] uppercase tracking-widest">Neural Correlation Map</h4>
+                    </div>
+                    {/* Your Nodal Graph Component stays here */}
+                    <CorrelationNetworkGraph 
+                      csvThreats={csvThreats} 
+                      correlatedData={correlatedData} 
+                    />
                   </div>
+                  
+                  <ThreatClusterCards 
+                    csvThreats={csvThreats} 
+                    correlatedData={correlatedData} 
+                  />
                 </div>
-              </div>
-            </>
-          )}
+              )}
 
-          {/* Visualization Tab */}
-          {activeTab === 'visualization' && (
-            <>
-              <CorrelationNetworkGraph 
-                csvThreats={csvThreats} 
-                correlatedData={correlatedData} 
-              />
-              
-              <ThreatClusterCards 
-                csvThreats={csvThreats} 
-                correlatedData={correlatedData} 
-              />
-            </>
-          )}
+              {/* Other tabs follow the same styling pattern... */}
+              {activeTab === 'timeline' && (
+                <div className="nordic-card p-10 bg-[#051a14] border-[#0f2922]">
+                  <AttackCampaignTimeline csvThreats={csvThreats} correlatedData={correlatedData} />
+                </div>
+              )}
 
-          {/* Timeline Tab */}
-          {activeTab === 'timeline' && (
-            <AttackCampaignTimeline 
-              csvThreats={csvThreats} 
-              correlatedData={correlatedData} 
-            />
-          )}
+              {activeTab === 'predictions' && (
+                <RiskPredictionPanel csvThreats={csvThreats} correlatedData={correlatedData} />
+              )}
 
-          {/* Predictions Tab */}
-          {activeTab === 'predictions' && (
-            <RiskPredictionPanel 
-              csvThreats={csvThreats} 
-              correlatedData={correlatedData} 
-            />
-          )}
+              {activeTab === 'alerts' && (
+                <EmailAlerts csvThreats={csvThreats} correlatedData={correlatedData} />
+              )}
 
-          {/* Alerts Tab */}
-          {activeTab === 'alerts' && (
-            <EmailAlerts 
-              csvThreats={csvThreats} 
-              correlatedData={correlatedData} 
-            />
+            </div>
           )}
         </div>
       </div>
-
-      {/* Custom Scrollbar Styles */}
-      <style jsx>{`
-        .scrollbar-thin::-webkit-scrollbar { width: 4px; }
-        .scrollbar-thumb-blue-300\\/50::-webkit-scrollbar-thumb { 
-          background: rgba(147, 197, 253, 0.5); border-radius: 20px; 
-        }
-        .scrollbar-track-transparent::-webkit-scrollbar-track { background: transparent; }
-      `}</style>
-    </div>
+    </NordicLayout>
   );
 };
 

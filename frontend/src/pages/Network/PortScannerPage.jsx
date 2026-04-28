@@ -2,8 +2,11 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Search, Shield, AlertTriangle, CheckCircle, Clock, Zap, 
-  Wifi, Server, Globe, Eye, Target, Activity, Square, Loader2, Copy 
+  Wifi, Server, Globe, Eye, Target, Activity, Square, Loader2, Copy,
+  Terminal, ShieldAlert, Cpu, Radio
 } from 'lucide-react';
+import NordicLayout from '../../components/common/Layout/NordicLayout';
+import apiClient from '../../services/api/apiClient';
 
 const mockPortScanResults = {
   openPorts: [
@@ -36,18 +39,24 @@ const mockPortScanResults = {
 };
 
 const PortScanner = () => {
-  const [scanData, setScanData] = useState({
-    target: '',
-    scanType: 'tcp'
-  });
+  const [scanData, setScanData] = useState({ target: '', scanType: 'tcp' });
   const [isScanning, setIsScanning] = useState(false);
   const [scanResults, setScanResults] = useState(null);
   const [error, setError] = useState('');
   const [scanProgress, setScanProgress] = useState(0);
-  const [expandedRow, setExpandedRow] = useState(null);
   const [copiedPort, setCopiedPort] = useState(null);
 
-  // Simulate scanning progress
+  // Arctic Forest vivid colors
+  const theme = {
+    crimson: '#ff003c',
+    mint: '#4ade80',
+    teal: '#2dd4bf',
+    forest: '#020d0a',
+    surface: '#051a14',
+    border: '#0f2922',
+    moss: '#648a7e'
+  };
+
   useEffect(() => {
     if (isScanning) {
       const interval = setInterval(() => {
@@ -64,10 +73,7 @@ const PortScanner = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setScanData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setScanData(prev => ({ ...prev, [name]: value }));
     setError('');
   };
 
@@ -79,9 +85,8 @@ const PortScanner = () => {
 
   const handleScan = async (e) => {
     e.preventDefault();
-    
     if (!scanData.target.trim()) {
-      setError('Please enter a target IP or domain');
+      setError('Target identification required');
       return;
     }
 
@@ -89,289 +94,252 @@ const PortScanner = () => {
     setError('');
     setScanResults(null);
     setScanProgress(0);
-    
 
     try {
-    // Uncomment this to use real backend API:
-          const response = await fetch('http://localhost:5000/api/network/port-scan', {
-           method: 'POST',
-           headers: { 'Content-Type': 'application/json' },
-           body: JSON.stringify({
-           target: scanData.target.trim(),
-          scanType: scanData.scanType
-           })
-          });
-         const responseData = await response.json();
-
-      // For demo/testing: use mock data with delay
-      await new Promise(resolve => setTimeout(resolve, 2000)); // simulate network
-
-      // Simulate success response:
+      // API integration with standardized client
+      // await apiClient.post('/network/port-scan', { target: scanData.target.trim(), scanType: scanData.scanType });
+      
+      await new Promise(resolve => setTimeout(resolve, 2000));
       const data = { success: true, scan: mockPortScanResults };
 
       if (data.success) {
         setScanProgress(100);
         setTimeout(() => setScanResults(data.scan), 500);
       } else {
-        setError(data.message || 'Scan failed');
+        setError(data.message || 'Scan protocol failure');
       }
-    } catch (error) {
-      setError('Network error. Please check your connection.');
+    } catch (err) {
+      setError('Neural link error: Service unreachable');
     } finally {
       setTimeout(() => setIsScanning(false), 500);
     }
   };
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'open': return 'text-emerald-300 bg-emerald-900/30 border-emerald-500/40';
-      case 'closed': return 'text-red-300 bg-red-900/30 border-red-500/40';
-      case 'filtered': return 'text-amber-300 bg-amber-900/30 border-amber-500/40';
-      default: return 'text-slate-300 bg-slate-900/30 border-slate-500/40';
-    }
-  };
-
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'open': return <CheckCircle className="w-4 h-4" />;
-      case 'closed': return <AlertTriangle className="w-4 h-4" />;
-      case 'filtered': return <Shield className="w-4 h-4" />;
-      default: return <Clock className="w-4 h-4" />;
-    }
-  };
-
-  const getRiskLevel = (openPortsCount) => {
-    if (openPortsCount === 0) return { level: 'Secure', color: 'emerald', icon: Shield };
-    if (openPortsCount <= 2) return { level: 'Low Risk', color: 'blue', icon: Eye };
-    if (openPortsCount <= 4) return { level: 'Medium Risk', color: 'amber', icon: AlertTriangle };
-    return { level: 'High Risk', color: 'red', icon: AlertTriangle };
+  const getRiskLevel = (count) => {
+    if (count === 0) return { level: 'Secure', color: theme.mint, icon: Shield };
+    if (count <= 2) return { level: 'Low Risk', color: theme.teal, icon: Eye };
+    if (count <= 4) return { level: 'Medium Risk', color: '#fbbf24', icon: AlertTriangle };
+    return { level: 'High Risk', color: theme.crimson, icon: ShieldAlert };
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 relative overflow-hidden px-4 sm:px-10 py-12">
-      {/* Header */}
-      <div className="text-center mb-12">
-        <div className="w-20 h-20 bg-gradient-to-br from-blue-500/20 via-purple-500/20 to-cyan-500/20 border border-white/20 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
-          <Search className="w-10 h-10 text-white" />
-        </div>
-        <h2 className="text-4xl font-bold bg-gradient-to-r from-white via-blue-200 to-cyan-200 bg-clip-text text-transparent mb-2">Advanced Port Scanner</h2>
-        <p className="text-slate-300 text-lg max-w-xl mx-auto">
-          Professional network reconnaissance with intelligent threat analysis
-        </p>
-      </div>
-
-      {/* Scan Form */}
-      <form onSubmit={handleScan} className="bg-slate-900/80 border border-white/20 backdrop-blur-2xl rounded-3xl p-8 max-w-3xl mx-auto shadow-xl shadow-blue-900/20 relative overflow-hidden">
-        {/* Background effects */}
-        <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-cyan-500/10 rounded-3xl animate-pulse -z-10"></div>
-
-        {error && (
-          <div className="bg-red-900/30 border border-red-500/40 text-red-200 px-6 py-3 rounded-2xl text-sm mb-6 shadow-lg flex items-center space-x-2">
-            <AlertTriangle className="w-5 h-5" />
-            <span>{error}</span>
+    <NordicLayout 
+      title="Advanced Port Scanner" 
+      subtitle="Remote reconnaissance and service vulnerability analysis"
+      icon={Search}
+    >
+      <div className="max-w-6xl mx-auto space-y-10 animate-in fade-in duration-700">
+        
+        {/* 🕷️ Command Input Card */}
+        <div className="nordic-card p-10 bg-[#051a14] border-[#0f2922] relative overflow-hidden shadow-2xl">
+          <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+            <Terminal className="w-48 h-48" />
           </div>
-        )}
 
-        <div className="grid md:grid-cols-2 gap-6">
-          <div>
-            <label className="flex items-center space-x-2 text-sm font-semibold text-slate-200 mb-3">
-              <Target className="w-4 h-4" />
-              <span>Target (IP or Domain)</span>
-            </label>
-            <input
-              type="text"
-              name="target"
-              value={scanData.target}
-              onChange={handleInputChange}
-              placeholder="e.g., google.com, 192.168.1.1"
-              className="w-full px-6 py-4 bg-slate-800/70 border border-blue-500/30 rounded-2xl text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400/60 transition-all duration-300"
+          <form onSubmit={handleScan} className="relative z-10 space-y-8">
+            {error && (
+              <div className="bg-[#ff003c]/10 border border-[#ff003c]/30 text-[#ff003c] px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center space-x-2">
+                <AlertTriangle size={16} />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="grid md:grid-cols-2 gap-8">
+              <div className="space-y-3">
+                <label className="flex items-center space-x-2 text-[10px] font-black text-[#648a7e] uppercase tracking-widest">
+                  <Target size={14} className="text-[#2dd4bf]" />
+                  <span>Target Node (IP/Domain)</span>
+                </label>
+                <input
+                  type="text"
+                  name="target"
+                  value={scanData.target}
+                  onChange={handleInputChange}
+                  placeholder="192.168.1.1 or example.com"
+                  className="w-full px-6 py-4 bg-[#010806] border border-[#0f2922] rounded-2xl text-[#f0fdf4] font-mono outline-none focus:border-[#2dd4bf] transition-all"
+                  disabled={isScanning}
+                />
+              </div>
+              <div className="space-y-3">
+                <label className="flex items-center space-x-2 text-[10px] font-black text-[#648a7e] uppercase tracking-widest">
+                  <Activity size={14} className="text-[#4ade80]" />
+                  <span>Scan Protocol</span>
+                </label>
+                <select
+                  name="scanType"
+                  value={scanData.scanType}
+                  onChange={handleInputChange}
+                  className="w-full px-6 py-4 bg-[#010806] border border-[#0f2922] rounded-2xl text-[#f0fdf4] font-bold uppercase text-xs outline-none focus:border-[#4ade80] appearance-none cursor-pointer"
+                  disabled={isScanning}
+                >
+                  <option value="tcp">TCP Connect (Rapid)</option>
+                  <option value="syn">SYN Stealth (Masked)</option>
+                  <option value="udp">UDP Probe (Depth)</option>
+                  <option value="comprehensive">Comprehensive Audit</option>
+                </select>
+              </div>
+            </div>
+
+            <button
+              type="submit"
               disabled={isScanning}
-            />
-          </div>
-          <div>
-            <label className="flex items-center space-x-2 text-sm font-semibold text-slate-200 mb-3">
-              <Activity className="w-4 h-4" />
-              <span>Scan Type</span>
-            </label>
-            <select
-              name="scanType"
-              value={scanData.scanType}
-              onChange={handleInputChange}
-              className="w-full px-6 py-4 bg-slate-800/70 border border-blue-500/30 rounded-2xl text-slate-100 focus:ring-2 focus:ring-blue-400/50 focus:border-blue-400/60 transition-all duration-300"
-              disabled={isScanning}
+              className={`w-full py-5 rounded-2xl font-black uppercase text-xs tracking-[0.3em] transition-all flex items-center justify-center space-x-3 shadow-lg ${
+                isScanning ? 'bg-[#0f2922] text-[#648a7e]' : 'bg-[#2dd4bf] text-[#020d0a] hover:bg-[#4ade80] shadow-[#2dd4bf]/10'
+              }`}
             >
-              <option value="tcp">TCP Connect Scan (Fast)</option>
-              <option value="syn">SYN Stealth Scan (Stealthy)</option>
-              <option value="udp">UDP Scan (Comprehensive)</option>
-              <option value="comprehensive">Full Spectrum Scan</option>
-            </select>
-          </div>
-        </div>
+              {isScanning ? <Loader2 className="w-5 h-5 animate-spin" /> : <Zap className="w-5 h-5" />}
+              <span>{isScanning ? 'Probing Target Matrix...' : 'Initialize Port Scan'}</span>
+            </button>
 
-        {/* Scan Button and Progress */}
-        <button
-          type="submit"
-          disabled={isScanning}
-          className="w-full mt-8 bg-gradient-to-r from-blue-600 via-purple-600 to-cyan-600 hover:from-blue-400 hover:to-cyan-400 text-white py-4 px-8 rounded-2xl font-semibold transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98] shadow-lg"
-        >
-          {isScanning ? (
-            <div className="flex items-center justify-center space-x-3">
-              <Loader2 className="w-5 h-5 animate-spin" />
-              <span>Scanning Network...</span>
-            </div>
-          ) : (
-            <div className="flex items-center justify-center space-x-3">
-              <Zap className="w-5 h-5" />
-              <span>Initiate Port Scan</span>
-            </div>
-          )}
-        </button>
-
-        {isScanning && (
-          <div className="space-y-2 mt-4">
-            <div className="flex justify-between text-sm text-slate-300">
-              <span>Scanning ports...</span>
-              <span>{Math.round(scanProgress)}%</span>
-            </div>
-            <div className="w-full bg-slate-700/60 rounded-full h-2">
-              <div
-                className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300"
-                style={{ width: `${scanProgress}%` }}
-              />
-            </div>
-          </div>
-        )}
-      </form>
-
-      {/* Scan Results */}
-      {scanResults && (
-        <div className="max-w-6xl mx-auto mt-12 space-y-16">
-          {/* Risk Card */}
-          {(() => {
-            const risk = getRiskLevel(scanResults.openPorts.length);
-            const RiskIcon = risk.icon;
-            return (
-              <div className={`bg-gradient-to-br from-slate-800/60 via-blue-900/20 to-slate-900/60 border-l-8 border-${risk.color}-400/70 shadow-xl rounded-3xl p-8 flex items-center justify-between`}>
-                <div className="flex items-center space-x-5">
-                  <div className={`w-16 h-16 bg-${risk.color}-500/20 border border-${risk.color}-400/40 rounded-2xl flex items-center justify-center`}>
-                    <RiskIcon className={`w-8 h-8 text-${risk.color}-300`} />
-                  </div>
-                  <div>
-                    <h3 className="text-3xl font-bold text-white">Security Assessment</h3>
-                    <p className={`text-${risk.color}-300 text-xl font-semibold`}>
-                      Risk Level: {risk.level}
-                    </p>
-                  </div>
+            {isScanning && (
+              <div className="space-y-3">
+                <div className="flex justify-between text-[10px] font-black text-[#648a7e] uppercase tracking-widest">
+                  <span>Packet Transmission: {Math.round(scanProgress)}%</span>
+                  <span className="animate-pulse">Active</span>
                 </div>
-                <div className="text-right">
-                  <div className="text-5xl font-bold text-white">{scanResults.openPorts.length}</div>
-                  <div className="text-slate-300 text-lg">Open Ports</div>
+                <div className="w-full bg-[#010806] rounded-full h-1.5 overflow-hidden border border-[#0f2922]">
+                  <div
+                    className="bg-[#2dd4bf] h-full transition-all duration-300 shadow-[0_0_10px_#2dd4bf]"
+                    style={{ width: `${scanProgress}%` }}
+                  />
                 </div>
               </div>
-            );
-          })()}
+            )}
+          </form>
+        </div>
 
-          {/* Summary Metrics */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { label: 'Open Ports', value: scanResults.openPorts.length, color: 'emerald', icon: CheckCircle, desc: 'Active services' },
-              { label: 'Closed Ports', value: scanResults.closedPorts, color: 'red', icon: AlertTriangle, desc: 'Inactive services' },
-              { label: 'Filtered Ports', value: scanResults.filteredPorts, color: 'amber', icon: Shield, desc: 'Firewall protected' },
-              { label: 'Scan Duration', value: scanResults.duration, color: 'blue', icon: Clock, desc: 'Total time' }
-            ].map((metric, idx) => {
-              const Icon = metric.icon;
+        {/* 📊 Scan Results */}
+        {scanResults && (
+          <div className="space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-1000">
+            {/* High-Impact Risk Card */}
+            {(() => {
+              const risk = getRiskLevel(scanResults.openPorts.length);
+              const RiskIcon = risk.icon;
               return (
-                <div key={idx} className={`relative bg-gradient-to-br from-slate-900/40 via-${metric.color}-900/20 to-blue-900/20 border border-${metric.color}-500/20 rounded-3xl p-8 text-center shadow hover:shadow-2xl transition-all`}>
-                  <div className={`w-16 h-16 mx-auto rounded-3xl border border-${metric.color}-500/30 flex items-center justify-center mb-5 bg-${metric.color}-500/10`}>
-                    <Icon className={`w-8 h-8 text-${metric.color}-300`} />
+                <div 
+                  style={{ borderLeftColor: risk.color }}
+                  className="nordic-card p-10 bg-[#051a14] border-l-8 flex items-center justify-between shadow-2xl"
+                >
+                  <div className="flex items-center space-x-8">
+                    <div className="p-5 bg-[#010806] rounded-2xl border border-[#0f2922]">
+                      <RiskIcon size={40} style={{ color: risk.color }} />
+                    </div>
+                    <div>
+                      <h3 className="text-3xl font-black text-[#f0fdf4] tracking-tighter uppercase">Security Assessment</h3>
+                      <p className="text-lg font-bold uppercase tracking-widest mt-1" style={{ color: risk.color }}>
+                        Risk Vector: {risk.level}
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-4xl font-bold text-white mb-2">{metric.value}</div>
-                  <div className="text-slate-300 text-lg font-semibold">{metric.label}</div>
-                  <div className="text-slate-500">{metric.desc}</div>
+                  <div className="text-right">
+                    <div className="text-5xl font-black text-[#f0fdf4] tracking-tighter">{scanResults.openPorts.length}</div>
+                    <div className="text-[10px] font-black text-[#648a7e] uppercase tracking-[0.2em]">Open Entrypoints</div>
+                  </div>
                 </div>
               );
-            })}
-          </div>
+            })()}
 
-          {/* Open Ports Table */}
-          {scanResults.openPorts.length > 0 && (
-            <div className="bg-slate-900/80 border border-white/10 rounded-3xl p-10 shadow-xl overflow-auto max-h-[500px]">
-              <h3 className="text-3xl font-bold text-white mb-6 flex items-center gap-3">
-                <Server className="w-7 h-7 text-emerald-400" />
-                Discovered Open Services
-                <span className="ml-4 px-5 py-1 bg-emerald-500/20 border border-emerald-400/40 rounded-full text-lg text-emerald-200">{scanResults.openPorts.length} Active</span>
-              </h3>
-              <table className="w-full min-w-[700px] table-auto border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-slate-700/50 text-slate-300 text-md">
-                    <th className="py-5 px-6">Port</th>
-                    <th className="py-5 px-6">Service</th>
-                    <th className="py-5 px-6">Protocol</th>
-                    <th className="py-5 px-6">Status</th>
-                    <th className="py-5 px-6">Risk</th>
-                    <th className="py-5 px-6">Copy</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {scanResults.openPorts.map((port, index) => {
-                    const riskLevel = port.port === 22 ? 'Medium' : port.port === 80 || port.port === 443 ? 'Low' : 'High';
-                    const riskColor = riskLevel === 'High' ? 'red' : riskLevel === 'Medium' ? 'amber' : 'emerald';
-                    return (
-                      <tr key={index} className="border-b border-slate-800/30 hover:bg-white/5 transition-colors duration-200">
-                        <td className="py-4 px-6 font-mono text-white font-semibold text-lg">{port.port}</td>
-                        <td className="py-4 px-6 text-slate-200">{port.service}</td>
-                        <td className="py-4 px-6 text-slate-400 uppercase text-sm">{port.protocol}</td>
-                        <td className="py-4 px-6">
-                          <span className={`inline-flex items-center space-x-2 px-4 py-2 rounded-xl text-sm font-medium border ${getStatusColor(port.status)}`}>
-                            {getStatusIcon(port.status)}
-                            <span className="capitalize">{port.status}</span>
-                          </span>
-                        </td>
-                        <td className="py-4 px-6">
-                          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-${riskColor}-500/20 text-${riskColor}-300 border border-${riskColor}-400/30`}>
-                            {riskLevel}
-                          </span>
-                        </td>
-                        <td className="py-4 px-6 text-center">
-                          <button
-                            title="Copy port"
-                            onClick={() => copyToClipboard(port.port.toString(), port.port)}
-                            className={`p-1 rounded-lg hover:bg-white/10 transition-colors ${copiedPort === port.port ? 'bg-blue-600/70' : ''}`}
-                          >
-                            <Copy className="w-5 h-5 text-white" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            {/* Metrics Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              {[
+                { label: 'Active Services', val: scanResults.openPorts.length, color: theme.mint, icon: CheckCircle },
+                { label: 'Inactive Ports', val: scanResults.closedPorts, color: theme.moss, icon: Square },
+                { label: 'Firewalled', val: scanResults.filteredPorts, color: theme.teal, icon: Shield },
+                { label: 'Scan Duration', val: scanResults.duration, color: theme.teal, icon: Clock }
+              ].map((m, i) => (
+                <div key={i} className="nordic-card p-6 bg-[#051a14] border-[#0f2922] text-center group">
+                  <div className="flex justify-center mb-4">
+                    <m.icon style={{ color: m.color }} className="opacity-60 group-hover:opacity-100 transition-opacity" size={24} />
+                  </div>
+                  <div className="text-3xl font-black text-[#f0fdf4] tracking-tighter mb-1">{m.val}</div>
+                  <div className="text-[9px] font-black text-[#648a7e] uppercase tracking-widest">{m.label}</div>
+                </div>
+              ))}
             </div>
-          )}
 
-          {/* Vulnerabilities Section */}
-          {scanResults.vulnerabilities && scanResults.vulnerabilities.length > 0 && (
-            <div className="bg-gradient-to-br from-red-900/30 via-slate-900/60 to-amber-900/20 border border-red-500/20 rounded-3xl p-8 shadow-xl">
-              <h3 className="text-3xl font-bold text-red-300 mb-6 flex items-center gap-3">
-                <AlertTriangle className="w-7 h-7 animate-pulse" />
-                Security Recommendations
+            {/* 🔗 Discovered Services Table */}
+            <div className="nordic-card bg-[#051a14] border-[#0f2922] overflow-hidden shadow-2xl">
+              <div className="p-6 border-b border-[#0f2922] bg-[#010806]/60 flex justify-between items-center">
+                 <div className="flex items-center space-x-3">
+                   <Server className="w-4 h-4 text-[#4ade80]" />
+                   <h3 className="text-xs font-black text-[#f0fdf4] uppercase tracking-[0.2em]">Exposed Matrix</h3>
+                 </div>
+                 <span className="text-[9px] font-black text-[#4ade80] uppercase tracking-widest bg-[#4ade80]/10 px-3 py-1 rounded-full border border-[#4ade80]/20">
+                   Verified {scanResults.openPorts.length} Open
+                 </span>
+              </div>
+              
+              <div className="overflow-x-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-[#010806] text-[#648a7e] text-[9px] font-black uppercase tracking-widest">
+                    <tr>
+                      <th className="px-6 py-5">Port ID</th>
+                      <th className="px-6 py-5">Service Vector</th>
+                      <th className="px-6 py-5">Protocol</th>
+                      <th className="px-6 py-5">Status</th>
+                      <th className="px-6 py-5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#0f2922]/40">
+                    {scanResults.openPorts.map((port, index) => {
+                      const isHighRisk = ![80, 443].includes(port.port);
+                      return (
+                        <tr key={index} className="hover:bg-[#010806]/80 group transition-colors">
+                          <td className="px-6 py-5">
+                            <span className="text-sm font-black text-[#f0fdf4] font-mono group-hover:text-[#4ade80] transition-colors">{port.port}</span>
+                          </td>
+                          <td className="px-6 py-5">
+                            <span className="text-xs font-bold text-[#648a7e] uppercase tracking-wider">{port.service}</span>
+                          </td>
+                          <td className="px-6 py-5">
+                            <span className="text-[10px] font-black text-[#2dd4bf] bg-[#2dd4bf]/10 px-2 py-0.5 rounded border border-[#2dd4bf]/20">
+                              {port.protocol}
+                            </span>
+                          </td>
+                          <td className="px-6 py-5">
+                            <div className={`flex items-center space-x-2 text-[9px] font-black uppercase tracking-widest ${port.status === 'open' ? 'text-[#4ade80]' : 'text-[#648a7e]'}`}>
+                              <div className={`w-1.5 h-1.5 rounded-full ${port.status === 'open' ? 'bg-[#4ade80] shadow-[0_0_8px_#4ade80]' : 'bg-[#648a7e]'}`} />
+                              <span>{port.status}</span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-5 text-right">
+                             <button
+                               onClick={() => copyToClipboard(port.port.toString(), port.port)}
+                               className={`p-2 rounded-lg transition-all ${copiedPort === port.port ? 'bg-[#4ade80] text-[#020d0a]' : 'bg-[#010806] text-[#648a7e] hover:text-[#2dd4bf]'}`}
+                             >
+                               <Copy size={14} />
+                             </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* 🔥 Vulnerability Brief */}
+            <div className="nordic-card p-8 bg-[#010806] border border-[#ff003c]/20 shadow-[inset_0_0_30px_rgba(255,0,60,0.03)]">
+              <h3 className="text-xs font-black text-[#ff003c] mb-6 flex items-center gap-3 uppercase tracking-[0.3em]">
+                <AlertTriangle className="w-5 h-5 animate-pulse" />
+                Security Remediation
               </h3>
               <div className="space-y-4">
                 {scanResults.vulnerabilities.map((vuln, i) => (
-                  <div key={i} className="flex items-start p-4 bg-red-900/20 border border-red-400/30 rounded-2xl backdrop-blur-md">
-                    <div className="w-2 h-2 bg-red-400 rounded-full mt-2 animate-pulse"></div>
-                    <div className="ml-4">
-                      <p className="text-red-200 font-medium">{vuln}</p>
-                      <p className="text-slate-400 text-xs mt-1">Review related firewall rules and update patches where needed.</p>
+                  <div key={i} className="flex items-start p-4 bg-[#051a14] border border-[#ff003c]/20 rounded-xl group hover:border-[#ff003c]/40 transition-colors">
+                    <div className="w-1.5 h-1.5 bg-[#ff003c] rounded-full mt-1.5 mr-4 shadow-[0_0_8px_#ff003c]" />
+                    <div className="flex-1">
+                      <p className="text-[#f0fdf4] text-xs font-bold leading-relaxed">{vuln}</p>
+                      <p className="text-[#648a7e] text-[9px] font-black uppercase mt-2 tracking-widest">Protocol: Immediate review required</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
-          )}
-        </div>
-      )}
-    </div>
+          </div>
+        )}
+      </div>
+    </NordicLayout>
   );
 };
 

@@ -2,414 +2,164 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  Shield, 
-  ArrowLeft,
-  Activity, 
-  BarChart3, 
-  Globe, 
-  Lock, 
-  Bot,
-  Eye,
-  AlertTriangle,
-  Users,
-  Zap,
-  CheckCircle,
-  ArrowRight,
-  Play,
-  Search,
-  Wifi,
-  Sparkles,
-  Star,
-  Brain,
-  Target,
-  Scan
+  Shield, ArrowLeft, Activity, BarChart3, Globe, Lock, Bot, Eye, 
+  AlertTriangle, Users, Zap, CheckCircle, ArrowRight, Search, 
+  Wifi, Brain, Target, Scan, Terminal, Cpu, ShieldCheck, ChevronRight
 } from 'lucide-react';
+import NordicLayout from '../../components/common/Layout/NordicLayout';
 
 const AboutPage = () => {
   const navigate = useNavigate();
 
-  // Enhanced Security Services with Glassy Glow Palette
+  // Arctic Forest Theme Colors
+  const theme = {
+    mint: '#4ade80',
+    teal: '#2dd4bf',
+    crimson: '#ff003c',
+    forest: '#020d0a',
+    surface: '#051a14',
+    border: '#0f2922',
+    moss: '#648a7e'
+  };
+
   const securityServices = [
-    {
-      id: 'intelligence',
-      icon: Brain,
-      title: 'Threat Intelligence Hub',
-      description: 'Advanced threat correlation, AI predictions, interactive network graphs, and campaign timeline analysis.',
-      features: ['Network visualization', 'AI predictions', 'Campaign tracking', 'Risk analysis'],
-      route: '/intelligence',
-      glowColor: 'purple',
-      bgGradient: 'from-purple-500/20 to-indigo-400/10',
-      borderColor: 'border-purple-400/30 hover:border-purple-300/50',
-      iconBg: 'from-purple-500/30 to-indigo-400/20',
-      textColor: 'text-purple-100 hover:text-purple-50',
-      status: 'Featured'
-    },
-    {
-      id: 'monitoring',
-      icon: Eye,
-      title: 'Real-time Monitoring',
-      description: '24/7 security monitoring with instant threat detection, live alerts, and comprehensive system surveillance.',
-      features: ['Live monitoring', 'Instant alerts', 'Threat detection', 'System surveillance'],
-      route: '/monitoring',
-      glowColor: 'blue',
-      bgGradient: 'from-blue-500/20 to-cyan-400/10',
-      borderColor: 'border-blue-400/30 hover:border-blue-300/50',
-      iconBg: 'from-blue-500/30 to-cyan-400/20',
-      textColor: 'text-blue-100 hover:text-blue-50',
-      status: 'Active'
-    },
-    {
-      id: 'firewall',
-      icon: Shield,
-      title: 'Advanced Firewall',
-      description: 'Smart blocking, traffic analysis, automated responses, and intelligent threat prevention systems.',
-      features: ['Smart blocking', 'Traffic analysis', 'Auto responses', 'Threat prevention'],
-      route: '/firewall',
-      glowColor: 'red',
-      bgGradient: 'from-red-500/20 to-orange-400/10',
-      borderColor: 'border-red-400/30 hover:border-red-300/50',
-      iconBg: 'from-red-500/30 to-orange-400/20',
-      textColor: 'text-red-100 hover:text-red-50',
-      status: 'Active'
-    },
-    {
-      id: 'analytics',
-      icon: BarChart3,
-      title: 'Security Analytics',
-      description: 'Deep insights, threat patterns, predictive analytics, and comprehensive security data visualization.',
-      features: ['Threat patterns', 'Predictive analysis', 'Data insights', 'Custom reports'],
-      route: '/analytics',
-      glowColor: 'green',
-      bgGradient: 'from-emerald-500/20 to-green-400/10',
-      borderColor: 'border-emerald-400/30 hover:border-emerald-300/50',
-      iconBg: 'from-emerald-500/30 to-green-400/20',
-      textColor: 'text-emerald-100 hover:text-emerald-50',
-      status: 'Active'
-    },
-    {
-      id: 'url-checker',
-      icon: Search,
-      title: 'URL Safety Checker',
-      description: 'Instant URL safety verification, malware detection, phishing protection, and comprehensive link analysis.',
-      features: ['URL verification', 'Malware detection', 'Phishing protection', 'Link analysis'],
-      route: '/url-checker',
-      glowColor: 'yellow',
-      bgGradient: 'from-yellow-500/20 to-amber-400/10',
-      borderColor: 'border-yellow-400/30 hover:border-yellow-300/50',
-      iconBg: 'from-yellow-500/30 to-amber-400/20',
-      textColor: 'text-yellow-100 hover:text-yellow-50',
-      status: 'Ready'
-    },
-    {
-      id: 'web-scanner',
-      icon: Scan,
-      title: 'Web Security Scanner',
-      description: 'Comprehensive website vulnerability scanning, security assessment, and detailed penetration testing.',
-      features: ['Vulnerability scan', 'Security assessment', 'Penetration testing', 'Compliance check'],
-      route: '/web-scanner',
-      glowColor: 'indigo',
-      bgGradient: 'from-indigo-500/20 to-purple-400/10',
-      borderColor: 'border-indigo-400/30 hover:border-indigo-300/50',
-      iconBg: 'from-indigo-500/30 to-purple-400/20',
-      textColor: 'text-indigo-100 hover:text-indigo-50',
-      status: 'Ready'
-    },
-    {
-      id: 'network-monitor',
-      icon: Wifi,
-      title: 'Network Monitor',
-      description: 'Real-time network traffic analysis, connection monitoring, bandwidth tracking, and anomaly detection.',
-      features: ['Traffic analysis', 'Connection monitoring', 'Bandwidth tracking', 'Anomaly detection'],
-      route: '/network-monitor',
-      glowColor: 'teal',
-      bgGradient: 'from-teal-500/20 to-cyan-400/10',
-      borderColor: 'border-teal-400/30 hover:border-teal-300/50',
-      iconBg: 'from-teal-500/30 to-cyan-400/20',
-      textColor: 'text-teal-100 hover:text-teal-50',
-      status: 'Ready'
-    },
-    {
-      id: 'ai-assistant',
-      icon: Bot,
-      title: 'AI Security Assistant',
-      description: 'Interactive AI assistant providing instant cybersecurity guidance, threat analysis, and expert recommendations.',
-      features: ['Expert guidance', 'Instant responses', 'Threat analysis', 'Security recommendations'],
-      route: '/ai-assistant',
-      glowColor: 'pink',
-      bgGradient: 'from-pink-500/20 to-rose-400/10',
-      borderColor: 'border-pink-400/30 hover:border-pink-300/50',
-      iconBg: 'from-pink-500/30 to-rose-400/20',
-      textColor: 'text-pink-100 hover:text-pink-50',
-      status: 'Ready'
-    },
-    {
-      id: 'dashboard',
-      icon: Target,
-      title: 'Security Dashboard',
-      description: 'Comprehensive security overview with real-time analytics, threat visualization, and centralized monitoring.',
-      features: ['Real-time overview', 'Threat visualization', 'Analytics dashboard', 'Central monitoring'],
-      route: '/dashboard',
-      glowColor: 'white',
-      bgGradient: 'from-white/20 to-slate-300/10',
-      borderColor: 'border-white/30 hover:border-white/50',
-      iconBg: 'from-white/30 to-slate-200/20',
-      textColor: 'text-white hover:text-slate-100',
-      status: 'Core'
-    }
+    { id: 'intelligence', icon: Brain, title: 'Threat Intel Hub', desc: 'Advanced neural correlation and interactive nodal graph analysis.', status: 'FEATURED' },
+    { id: 'monitoring', icon: Eye, title: 'Real-time HUD', desc: '24/7 packet-level surveillance with zero-latency threat detection.', status: 'ACTIVE' },
+    { id: 'firewall', icon: Shield, title: 'Neural Firewall', desc: 'Autonomous protocol isolation and smart traffic mitigation.', status: 'ACTIVE' },
+    { id: 'analytics', icon: BarChart3, title: 'Deep Analytics', desc: 'Temporal threat pattern recognition and predictive risk forecasting.', status: 'ACTIVE' },
+    { id: 'url-checker', icon: Search, title: 'URL Validator', desc: 'Real-time phishing detection and malicious domain classification.', status: 'READY' },
+    { id: 'web-scanner', icon: Scan, title: 'Security Auditor', desc: 'Automated vulnerability scanning and penetration testing simulation.', status: 'READY' },
+    { id: 'network-monitor', icon: Wifi, title: 'Node Monitor', desc: 'Distributed connection tracking and bandwidth utilization telemetry.', status: 'READY' },
+    { id: 'ai-assistant', icon: Bot, title: 'AI Consultant', desc: 'Large Language Model trained on global cybersecurity datasets.', status: 'READY' },
+    { id: 'dashboard', icon: Target, title: 'Central Command', desc: 'Unified orchestration layer for all security sub-systems.', status: 'CORE' }
   ];
 
   const stats = [
-    { number: '250+', label: 'Threats Analyzed', icon: AlertTriangle },
-    { number: '99.9%', label: 'Uptime SLA', icon: CheckCircle },
-    { number: '24/7', label: 'Live Monitoring', icon: Eye },
-    { number: '<1sec', label: 'Response Time', icon: Zap }
+    { number: '2.4M+', label: 'VECTORS LOGGED', icon: Activity, color: theme.teal },
+    { number: '99.98%', label: 'UPLINK UPTIME', icon: ShieldCheck, color: theme.mint },
+    { number: '<120ms', label: 'NEURAL LATENCY', icon: Zap, color: theme.teal },
+    { number: 'ACTIVE', label: 'NODE STATUS', icon: Shield, color: theme.mint }
   ];
 
-  const getGlowClasses = (glowColor) => {
-    const glowMap = {
-      white: 'shadow-white/40 group-hover:shadow-white/60',
-      blue: 'shadow-blue-400/40 group-hover:shadow-blue-300/60',
-      green: 'shadow-emerald-400/40 group-hover:shadow-emerald-300/60',
-      purple: 'shadow-purple-400/40 group-hover:shadow-purple-300/60',
-      pink: 'shadow-pink-400/40 group-hover:shadow-pink-300/60',
-      yellow: 'shadow-yellow-400/40 group-hover:shadow-yellow-300/60',
-      red: 'shadow-red-400/40 group-hover:shadow-red-300/60',
-      indigo: 'shadow-indigo-400/40 group-hover:shadow-indigo-300/60',
-      teal: 'shadow-teal-400/40 group-hover:shadow-teal-300/60'
-    };
-    return glowMap[glowColor] || glowMap.white;
-  };
-
-  const getStatusBadge = (status) => {
-    const statusStyles = {
-      Featured: 'bg-gradient-to-r from-purple-500/30 to-indigo-500/30 text-purple-200 border-purple-300/50',
-      Active: 'bg-gradient-to-r from-green-500/30 to-emerald-500/30 text-green-200 border-green-300/50',
-      Ready: 'bg-gradient-to-r from-blue-500/30 to-cyan-500/30 text-blue-200 border-blue-300/50',
-      Core: 'bg-gradient-to-r from-white/30 to-slate-300/30 text-white border-white/50'
-    };
-    
-    return statusStyles[status] || statusStyles.Ready;
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 relative overflow-hidden">
-      {/* Enhanced Ice Crystal Background Effects */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-80 h-80 bg-white/8 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-slate-300/12 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-400/8 rounded-full blur-3xl animate-pulse"></div>
+    <NordicLayout 
+      title="System Capabilities" 
+      subtitle="Comprehensive technical audit of the CyberGuard AI infrastructure"
+      icon={Cpu}
+    >
+      <div className="max-w-7xl mx-auto space-y-20 animate-in fade-in duration-700">
         
-        {/* Floating Particles */}
-        <div className="absolute top-20 left-1/4 w-4 h-4 bg-white/60 rounded-full blur-sm animate-bounce shadow-lg shadow-white/30"></div>
-        <div className="absolute top-32 right-1/3 w-3 h-3 bg-blue-300/80 rounded-full blur-sm animate-ping shadow-lg shadow-blue-300/40"></div>
-        <div className="absolute bottom-32 left-1/3 w-2 h-2 bg-white rounded-full blur-sm animate-pulse shadow-lg shadow-white/50"></div>
-        <div className="absolute top-1/2 right-1/4 w-1 h-1 bg-slate-200/90 rounded-full blur-sm animate-pulse"></div>
-        
-        {/* Crystal Lines */}
-        <div className="absolute top-10 left-10 w-0.5 h-24 bg-gradient-to-b from-white/40 to-transparent rotate-45 animate-pulse"></div>
-        <div className="absolute bottom-10 right-10 w-0.5 h-20 bg-gradient-to-t from-white/30 to-transparent -rotate-45 animate-pulse"></div>
-      </div>
-
-      {/* Header */}
-      <header className="relative z-10 p-6 border-b border-white/10 bg-slate-900/40 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="flex items-center space-x-2 text-white/80 hover:text-white transition-all duration-300 hover:transform hover:scale-105"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            <span>Back to Dashboard</span>
-          </button>
-          
-          <div className="flex items-center space-x-6">
-            <button
-              onClick={() => navigate('/settings/users')}
-              className="text-slate-300 hover:text-white transition-colors font-medium"
-            >
-              Settings
-            </button>
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="px-6 py-3 bg-gradient-to-r from-white/20 to-blue-500/30 hover:from-white/30 hover:to-blue-400/40 text-white font-semibold rounded-xl transition-all duration-300 hover:shadow-lg hover:shadow-white/20 border border-white/20 backdrop-blur-xl hover:transform hover:scale-105"
-            >
-              Go to Dashboard
-            </button>
+        {/* 🚀 Mission Briefing Section */}
+        <section className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="space-y-6">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 bg-[#4ade80]/10 border border-[#4ade80]/20 rounded-full">
+               <div className="w-1.5 h-1.5 bg-[#4ade80] rounded-full animate-pulse" />
+               <span className="text-[10px] font-black uppercase tracking-widest text-[#4ade80]">Operational Directive v1.0.4</span>
+            </div>
+            <h2 className="text-5xl font-black text-[#f0fdf4] uppercase tracking-tighter leading-none">
+              Revolutionizing <span className="text-[#2dd4bf]">Digital Defense</span>
+            </h2>
+            <p className="text-[#648a7e] text-lg font-medium leading-relaxed">
+              CyberGuard AI is not just a dashboard; it is a distributed intelligence layer. We combine 
+              <span className="text-[#f0fdf4]"> Neural Processing</span> with <span className="text-[#f0fdf4]">Immutable Ledgers</span> 
+              to provide a security posture that evolves faster than the adversaries.
+            </p>
+            <div className="flex items-center space-x-4">
+               <button onClick={() => navigate('/dashboard')} className="px-8 py-3 bg-[#2dd4bf] text-[#020d0a] font-black uppercase text-[10px] tracking-widest rounded-lg hover:bg-[#4ade80] transition-all shadow-lg">
+                 Initialize Console
+               </button>
+            </div>
           </div>
-        </div>
-      </header>
 
-      {/* Hero Section */}
-      <section className="relative z-10 py-20">
-        <div className="max-w-6xl mx-auto px-6 text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-white/20 to-blue-500/20 border-2 border-white/30 rounded-3xl mb-8 shadow-2xl shadow-white/20 backdrop-blur-xl">
-            <Shield className="w-10 h-10 text-white" />
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent rounded-3xl animate-pulse"></div>
-          </div>
-          
-          <h1 className="text-6xl font-bold mb-6">
-            <span className="bg-gradient-to-r from-white via-blue-200 to-slate-200 bg-clip-text text-transparent drop-shadow-lg">
-              About CyberGuard AI
-            </span>
-          </h1>
-          
-          <p className="text-xl text-slate-300/90 mb-12 max-w-4xl mx-auto leading-relaxed">
-            We're revolutionizing cybersecurity with artificial intelligence. Our platform combines 
-            advanced threat detection, real-time monitoring, and intelligent analysis to protect 
-            organizations worldwide from sophisticated cyber threats.
-          </p>
-
-          {/* Enhanced Stats Grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-20">
-            {stats.map((stat, index) => (
-              <div 
-                key={index} 
-                className="text-center p-6 bg-slate-900/40 border-2 border-white/15 backdrop-blur-xl rounded-2xl hover:bg-slate-900/60 hover:border-white/30 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-xl hover:shadow-white/20 group"
-              >
-                <div className="w-14 h-14 bg-gradient-to-br from-white/20 to-slate-400/10 border-2 border-white/25 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-white/15 group-hover:shadow-white/30 group-hover:border-white/40 transition-all duration-300 backdrop-blur-xl">
-                  <stat.icon className="w-7 h-7 text-white group-hover:text-slate-100" />
-                </div>
-                <div className="text-3xl font-bold text-white mb-2 drop-shadow-lg group-hover:text-slate-100 transition-all duration-300">{stat.number}</div>
-                <div className="text-slate-400 group-hover:text-slate-300 transition-colors duration-300 font-medium">{stat.label}</div>
+          {/* HUD Stats Component */}
+          <div className="grid grid-cols-2 gap-4">
+            {stats.map((s, i) => (
+              <div key={i} className="nordic-card p-6 bg-[#051a14] border-[#0f2922] hover:border-[#2dd4bf]/30 transition-all group">
+                <s.icon size={18} style={{ color: s.color }} className="mb-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+                <p className="text-2xl font-black text-[#f0fdf4] tracking-tighter">{s.number}</p>
+                <p className="text-[9px] font-black text-[#648a7e] uppercase tracking-widest mt-1">{s.label}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Enhanced Security Services Section */}
-      <section className="relative z-10 py-20">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <div className="flex items-center justify-center space-x-2 mb-4">
-              <Sparkles className="w-6 h-6 text-white animate-pulse" />
-              <h2 className="text-5xl font-bold bg-gradient-to-r from-white via-blue-200 to-slate-200 bg-clip-text text-transparent drop-shadow-lg">
-                Security Services
-              </h2>
-              <Sparkles className="w-6 h-6 text-white animate-pulse" />
-            </div>
-            <p className="text-xl text-slate-300/90 max-w-3xl mx-auto">
-              Comprehensive cybersecurity solutions with Ice Crystal Intelligence. 
-              Each service features unique color-coded themes and advanced AI capabilities.
-            </p>
+        {/* 🛠️ Service Matrix Section (Cleaner Grid) */}
+        <section className="space-y-10">
+          <div className="flex items-end justify-between border-b border-[#0f2922] pb-6">
+             <div>
+               <h3 className="text-xs font-black text-[#4ade80] uppercase tracking-[0.4em] mb-2">Service Matrix</h3>
+               <h2 className="text-3xl font-black text-[#f0fdf4] uppercase tracking-tight">Available Intelligence Nodes</h2>
+             </div>
+             <div className="hidden md:flex items-center space-x-2 text-[#648a7e] text-[10px] font-black uppercase tracking-widest">
+                <Terminal size={14} className="text-[#2dd4bf]" />
+                <span>All systems nominal</span>
+             </div>
           </div>
 
-          {/* Service Cards Grid - 3 columns */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {securityServices.map((service, index) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {securityServices.map((service) => (
               <div 
                 key={service.id}
                 onClick={() => navigate(service.route)}
-                className="group cursor-pointer relative overflow-hidden"
+                className="nordic-card p-8 bg-[#051a14] border-[#0f2922] hover:bg-[#08221b] hover:border-[#4ade80]/40 transition-all duration-300 group cursor-pointer relative overflow-hidden"
               >
-                {/* Enhanced Ice Crystal Card */}
-                <div className={`relative bg-gradient-to-br ${service.bgGradient} border-2 ${service.borderColor} backdrop-blur-xl rounded-3xl p-8 
-                              transition-all duration-500 
-                              hover:transform hover:scale-105 
-                              hover:shadow-2xl ${getGlowClasses(service.glowColor)}
-                              before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/5 before:to-transparent before:rounded-3xl
-                              after:absolute after:inset-0 after:bg-gradient-to-tl after:from-slate-200/5 after:to-transparent after:rounded-3xl`}>
-                  
-                  {/* Animated Shimmer Effect */}
-                  <div className={`absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent 
-                                opacity-0 group-hover:opacity-100 
-                                transition-opacity duration-700 rounded-3xl
-                                animate-pulse`}></div>
+                {/* HUD Elements */}
+                <div className="absolute top-0 right-0 p-4">
+                  <span className={`text-[8px] font-black px-2 py-1 rounded border ${
+                    service.status === 'FEATURED' ? 'border-[#2dd4bf] text-[#2dd4bf] bg-[#2dd4bf]/5' : 'border-[#0f2922] text-[#648a7e]'
+                  }`}>
+                    {service.status}
+                  </span>
+                </div>
 
-                  {/* Status Badge */}
-                  <div className="absolute top-4 right-4">
-                    <span className={`text-xs px-3 py-1 rounded-full font-semibold border backdrop-blur-xl ${getStatusBadge(service.status)}`}>
-                      {service.status}
-                    </span>
-                  </div>
+                <div className="p-3 bg-[#010806] rounded-xl border border-[#0f2922] w-fit mb-6 group-hover:border-[#4ade80]/50 transition-colors">
+                  <service.icon size={24} className="text-[#2dd4bf] group-hover:text-[#4ade80] transition-colors" />
+                </div>
+                
+                <h4 className="text-lg font-black text-[#f0fdf4] uppercase tracking-tight mb-3 group-hover:text-[#4ade80] transition-colors">
+                  {service.title}
+                </h4>
+                <p className="text-[#648a7e] text-sm font-medium leading-relaxed mb-6 group-hover:text-[#f0fdf4]/80">
+                  {service.desc}
+                </p>
 
-                  {/* Floating Particles for Each Card */}
-                  <div className="absolute top-6 left-6 w-2 h-2 bg-white/60 rounded-full animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                  <div className="absolute bottom-6 right-6 w-1 h-1 bg-white/80 rounded-full animate-bounce opacity-0 group-hover:opacity-100 transition-opacity duration-700" style={{animationDelay: '0.2s'}}></div>
-
-                  {/* Content */}
-                  <div className="relative z-10">
-                    {/* Enhanced Icon Container */}
-                    <div className={`w-20 h-20 bg-gradient-to-br ${service.iconBg} 
-                                  border-2 border-white/30 backdrop-blur-xl rounded-2xl 
-                                  flex items-center justify-center mb-6 
-                                  group-hover:scale-110 group-hover:border-white/50
-                                  transition-all duration-300 
-                                  shadow-xl ${getGlowClasses(service.glowColor)}
-                                  relative overflow-hidden`}>
-                      <service.icon className={`w-10 h-10 ${service.textColor} transition-colors duration-300 relative z-10`} />
-                      
-                      {/* Icon Glow Effect */}
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
-                    </div>
-                    
-                    <h3 className={`text-2xl font-bold ${service.textColor} mb-4 transition-colors duration-300 drop-shadow-sm`}>
-                      {service.title}
-                    </h3>
-                    
-                    <p className="text-slate-300/90 mb-6 leading-relaxed group-hover:text-slate-200/95 transition-colors duration-300">
-                      {service.description}
-                    </p>
-                    
-                    {/* Enhanced Feature List */}
-                    <div className="space-y-3 mb-6">
-                      {service.features.map((feature, idx) => (
-                        <div key={idx} className="flex items-center space-x-3 text-sm">
-                          <div className={`w-2 h-2 bg-gradient-to-r ${service.iconBg} rounded-full opacity-70 group-hover:opacity-100 group-hover:shadow-sm ${getGlowClasses(service.glowColor)} transition-all duration-300`}></div>
-                          <span className="text-slate-300/90 group-hover:text-slate-200 transition-colors duration-300 font-medium">{feature}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Enhanced Action Button */}
-                    <div className={`flex items-center justify-between p-4 bg-white/10 border-2 ${service.borderColor} backdrop-blur-xl rounded-xl group-hover:bg-white/15 transition-all duration-300 relative overflow-hidden`}>
-                      <span className={`${service.textColor} font-semibold transition-colors duration-300`}>Launch Service</span>
-                      <div className="flex items-center space-x-2">
-                        <Star className={`w-4 h-4 ${service.textColor} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-                        <ArrowRight className={`w-5 h-5 ${service.textColor} group-hover:translate-x-1 transition-all duration-300`} />
-                      </div>
-                      
-                      {/* Button Shimmer */}
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
-                    </div>
-                  </div>
+                <div className="flex items-center text-[10px] font-black uppercase tracking-widest text-[#2dd4bf] opacity-0 group-hover:opacity-100 transition-all translate-x-[-10px] group-hover:translate-x-0">
+                  Access Node <ChevronRight size={14} className="ml-1" />
                 </div>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Enhanced CTA Section */}
-      <section className="relative z-10 py-20 mt-20">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <div className="bg-slate-900/40 border-2 border-white/15 backdrop-blur-xl rounded-3xl p-12 shadow-2xl shadow-white/10">
-            <h2 className="text-5xl font-bold bg-gradient-to-r from-white via-blue-200 to-slate-200 bg-clip-text text-transparent mb-8 drop-shadow-lg">
-              Ready to Experience Next-Gen Security?
+        {/* 🔒 Terminal Closing CTA */}
+        <section className="nordic-card p-12 bg-[#010806] border border-[#0f2922] text-center relative overflow-hidden">
+          <div className="absolute inset-0 opacity-[0.02] pointer-events-none">
+            <Globe size={400} className="mx-auto mt-[-100px]" />
+          </div>
+          
+          <div className="max-w-2xl mx-auto relative z-10 space-y-8">
+            <div className="w-16 h-16 bg-[#2dd4bf]/10 border border-[#2dd4bf]/20 rounded-2xl flex items-center justify-center mx-auto">
+              <Lock size={30} className="text-[#2dd4bf]" />
+            </div>
+            <h2 className="text-4xl font-black text-[#f0fdf4] uppercase tracking-tighter">
+              Ready to Secure Your <span className="text-[#4ade80]">Infrastructure?</span>
             </h2>
-            <p className="text-xl text-slate-300/90 mb-12">
-              Join CyberGuard AI's advanced cybersecurity platform powered by Ice Crystal Intelligence
+            <p className="text-[#648a7e] font-medium uppercase text-xs tracking-widest">
+              Establish a secure neural link with our core processing engine today.
             </p>
-            
-            <div className="flex flex-col sm:flex-row gap-6 justify-center">
-              <button 
-                onClick={() => navigate('/dashboard')}
-                className="px-12 py-5 bg-gradient-to-r from-white/20 to-blue-500/30 hover:from-white/30 hover:to-blue-400/40 text-white font-bold text-lg rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-xl shadow-white/20 border-2 border-white/20 backdrop-blur-xl hover:border-white/30"
-              >
-                <Sparkles className="w-5 h-5 mr-2 inline animate-pulse" />
-                Explore Features
+            <div className="flex flex-col sm:flex-row justify-center gap-4">
+              <button onClick={() => navigate('/register')} className="px-10 py-4 bg-[#ff003c] text-white font-black uppercase text-xs tracking-[0.3em] rounded-xl hover:bg-[#ff1a4d] transition-all shadow-[0_0_20px_rgba(255,0,60,0.15)]">
+                Initialize Free Account
               </button>
-              <button 
-                onClick={() => navigate('/settings/users')}
-                className="px-12 py-5 bg-slate-900/60 border-2 border-white/20 backdrop-blur-xl text-white hover:bg-slate-900/80 hover:border-white/30 font-bold text-lg rounded-2xl transition-all duration-300 hover:shadow-xl hover:shadow-white/15 hover:transform hover:scale-105"
-              >
-                <Users className="w-5 h-5 mr-2 inline" />
-                Manage Settings
+              <button onClick={() => navigate('/login')} className="px-10 py-4 bg-transparent border border-[#0f2922] text-[#648a7e] hover:text-[#4ade80] font-black uppercase text-xs tracking-[0.3em] rounded-xl transition-all">
+                Existing Operator Login
               </button>
             </div>
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
+
+      </div>
+    </NordicLayout>
   );
 };
 

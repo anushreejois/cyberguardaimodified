@@ -1,5 +1,10 @@
+/* eslint-disable no-unused-vars */
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { 
+  UserPlus, Shield, ArrowLeft, Loader2, 
+  ShieldCheck, Mail, Lock, AlertTriangle 
+} from 'lucide-react';
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -14,6 +19,17 @@ const RegisterPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
+  // Arctic Forest Theme Palette
+  const theme = {
+    mint: '#4ade80',
+    teal: '#2dd4bf',
+    crimson: '#ff003c',
+    forest: '#020d0a',
+    surface: '#051a14',
+    border: '#0f2922',
+    moss: '#648a7e'
+  };
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
@@ -21,65 +37,44 @@ const RegisterPage = () => {
       [name]: type === 'checkbox' ? checked : value
     }));
     
-    // Clear specific field error
     if (errors[name]) {
-      setErrors(prev => ({
-        ...prev,
-        [name]: ''
-      }));
+      setErrors(prev => ({ ...prev, [name]: '' }));
     }
   };
 
   const validateForm = () => {
     const newErrors = {};
-
-    if (!formData.firstName.trim()) {
-      newErrors.firstName = 'First name is required';
-    }
-
-    if (!formData.lastName.trim()) {
-      newErrors.lastName = 'Last name is required';
-    }
-
+    if (!formData.firstName.trim()) newErrors.firstName = 'ID Required';
+    if (!formData.lastName.trim()) newErrors.lastName = 'ID Required';
     if (!formData.email) {
-      newErrors.email = 'Email is required';
+      newErrors.email = 'Email Required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = 'Invalid Protocol Address';
     }
-
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = 'Auth Key Required';
     } else if (formData.password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
+      newErrors.password = 'Minimum 6 Characters';
     }
-
     if (formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+      newErrors.confirmPassword = 'Mismatched Keys';
     }
-
     if (!formData.agreeToTerms) {
-      newErrors.agreeToTerms = 'You must agree to the terms and conditions';
+      newErrors.agreeToTerms = 'Terms Acceptance Required';
     }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    if (!validateForm()) {
-      return;
-    }
-
+    if (!validateForm()) return;
     setIsLoading(true);
 
     try {
       const response = await fetch('http://localhost:5000/api/auth/register', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -89,219 +84,183 @@ const RegisterPage = () => {
       });
 
       const data = await response.json();
-
       if (data.success) {
-        // Redirect to login with success message
         navigate('/login', { 
-          state: { message: 'Account created successfully! Please sign in.' }
+          state: { message: 'Node Initialized Successfully! Please Authenticate.' }
         });
       } else {
-        setErrors({ general: data.message || 'Registration failed' });
+        setErrors({ general: data.message || 'Node Initialization Failed' });
       }
     } catch (error) {
-      setErrors({ general: 'Network error. Please check your connection.' });
+      setErrors({ general: 'Neural Link Failure. Check Network.' });
     } finally {
       setIsLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-t from-blue-950 via-slate-950 to-blue-900 flex items-center justify-center px-6 py-8 relative overflow-hidden">
-      {/* Dark Blue Glow Effects */}
-      <div className="absolute inset-0">
-        <div className="absolute bottom-0 left-0 right-0 h-3/4 bg-gradient-to-t from-blue-900/40 via-blue-800/20 to-transparent"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/3 left-1/4 w-80 h-80 bg-slate-600/10 rounded-full blur-3xl animate-pulse delay-700"></div>
-        <div className="absolute bottom-1/2 right-1/2 w-72 h-72 bg-blue-700/12 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-0 left-0 right-0 h-1/3 bg-gradient-to-b from-slate-800/30 to-transparent"></div>
-      </div>
+  const inputStyles = (error) => `
+    w-full px-5 py-4 bg-[#010806] border 
+    ${error ? 'border-[#ff003c]' : 'border-[#0f2922]'} 
+    rounded-xl text-[#f0fdf4] font-bold text-sm outline-none 
+    focus:border-[#4ade80] transition-all placeholder-[#648a7e]/40
+  `;
 
-      <div className="relative w-full max-w-lg z-10">
-        {/* Logo and Title */}
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-700 via-slate-700 to-blue-800 rounded-2xl mb-6 relative shadow-2xl shadow-blue-500/30">
-            <div className="absolute inset-0 bg-blue-600/20 rounded-2xl blur-lg animate-pulse"></div>
-            <svg className="w-8 h-8 text-slate-200 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-            </svg>
+  const labelStyles = `text-[10px] font-black text-[#648a7e] uppercase tracking-widest mb-2 flex items-center gap-2`;
+
+  return (
+    <div className="min-h-screen bg-[#020d0a] flex items-center justify-center px-6 py-12 relative overflow-hidden selection:bg-[#4ade80] selection:text-[#020d0a]">
+      {/* HUD Background elements */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: `radial-gradient(${theme.mint} 1px, transparent 0)`, backgroundSize: '40px 40px' }}></div>
+      
+      <div className="relative w-full max-w-xl z-10">
+        {/* Terminal Header */}
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-[#051a14] border border-[#0f2922] rounded-3xl mb-6 shadow-2xl relative group">
+             <UserPlus className="w-10 h-10 text-[#4ade80] group-hover:scale-110 transition-transform" />
+             <div className="absolute inset-0 bg-[#4ade80]/5 rounded-3xl animate-pulse"></div>
           </div>
-          <h1 className="text-3xl font-bold bg-gradient-to-b from-slate-200 via-blue-200 to-slate-300 bg-clip-text text-transparent mb-2">
-            Join CyberGuard AI
+          <h1 className="text-4xl font-black text-[#f0fdf4] uppercase tracking-tighter mb-2 italic">
+            Initialize <span className="text-[#4ade80] not-italic">Operator Node</span>
           </h1>
-          <p className="text-slate-400">Create your professional security account</p>
+          <p className="text-[#648a7e] font-bold uppercase text-[10px] tracking-[0.2em]">Join the CyberGuard AI Intelligence Unit</p>
         </div>
 
-        {/* Registration Form */}
-        <div className="bg-slate-900/60 border border-blue-700/30 backdrop-blur-xl rounded-2xl p-8 shadow-2xl shadow-blue-900/40 relative">
-          <div className="absolute inset-0 bg-gradient-to-t from-blue-800/10 via-transparent to-slate-700/5 rounded-2xl"></div>
+        {/* Auth Console Card */}
+        <div className="bg-[#051a14] border border-[#0f2922] rounded-3xl p-10 shadow-2xl relative">
           
-          <form onSubmit={handleSubmit} className="space-y-5 relative z-10">
-            {/* General Error */}
+          <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
             {errors.general && (
-              <div className="bg-red-900/20 border border-red-600/30 text-red-300 px-4 py-3 rounded-lg text-sm">
-                {errors.general}
+              <div className="bg-[#ff003c]/10 border border-[#ff003c]/30 text-[#ff003c] px-4 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                <AlertTriangle size={14} /> {errors.general}
               </div>
             )}
 
-            {/* Name Fields */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  First Name
-                </label>
+                <label className={labelStyles}>First Name</label>
                 <input
                   type="text"
                   name="firstName"
                   value={formData.firstName}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-slate-800/70 border ${errors.firstName ? 'border-red-400/60' : 'border-blue-700/40'} rounded-xl text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-400/60 transition-all duration-300`}
-                  placeholder="First name"
+                  className={inputStyles(errors.firstName)}
+                  placeholder="IDENTIFIER"
                 />
-                {errors.firstName && (
-                  <p className="text-red-300 text-xs mt-1">{errors.firstName}</p>
-                )}
+                {errors.firstName && <p className="text-[#ff003c] text-[9px] font-black mt-1 uppercase">{errors.firstName}</p>}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Last Name
-                </label>
+                <label className={labelStyles}>Last Name</label>
                 <input
                   type="text"
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleChange}
-                  className={`w-full px-4 py-3 bg-slate-800/70 border ${errors.lastName ? 'border-red-400/60' : 'border-blue-700/40'} rounded-xl text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-400/60 transition-all duration-300`}
-                  placeholder="Last name"
+                  className={inputStyles(errors.lastName)}
+                  placeholder="SURNAME"
                 />
-                {errors.lastName && (
-                  <p className="text-red-300 text-xs mt-1">{errors.lastName}</p>
-                )}
+                {errors.lastName && <p className="text-[#ff003c] text-[9px] font-black mt-1 uppercase">{errors.lastName}</p>}
               </div>
             </div>
 
-            {/* Email Field */}
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Email Address
-              </label>
+              <label className={labelStyles}><Mail size={12} /> Communication Route</label>
               <input
                 type="email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                className={`w-full px-4 py-3 bg-slate-800/70 border ${errors.email ? 'border-red-400/60' : 'border-blue-700/40'} rounded-xl text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-400/60 transition-all duration-300`}
-                placeholder="Enter your email"
+                className={inputStyles(errors.email)}
+                placeholder="protocol@cyberguard.ai"
               />
-              {errors.email && (
-                <p className="text-red-300 text-xs mt-1">{errors.email}</p>
-              )}
+              {errors.email && <p className="text-[#ff003c] text-[9px] font-black mt-1 uppercase">{errors.email}</p>}
             </div>
 
-            {/* Password Fields */}
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Password
-              </label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                className={`w-full px-4 py-3 bg-slate-800/70 border ${errors.password ? 'border-red-400/60' : 'border-blue-700/40'} rounded-xl text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-400/60 transition-all duration-300`}
-                placeholder="Create a password"
-              />
-              {errors.password && (
-                <p className="text-red-300 text-xs mt-1">{errors.password}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Confirm Password
-              </label>
-              <input
-                type="password"
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                className={`w-full px-4 py-3 bg-slate-800/70 border ${errors.confirmPassword ? 'border-red-400/60' : 'border-blue-700/40'} rounded-xl text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-400/60 transition-all duration-300`}
-                placeholder="Confirm your password"
-              />
-              {errors.confirmPassword && (
-                <p className="text-red-300 text-xs mt-1">{errors.confirmPassword}</p>
-              )}
-            </div>
-
-            {/* Terms Agreement */}
-            <div>
-              <label className="flex items-start">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className={labelStyles}><Lock size={12} /> Encryption Key</label>
                 <input
-                  type="checkbox"
-                  name="agreeToTerms"
-                  checked={formData.agreeToTerms}
+                  type="password"
+                  name="password"
+                  value={formData.password}
                   onChange={handleChange}
-                  className="w-4 h-4 text-blue-500 bg-slate-800 border-blue-700 rounded focus:ring-blue-500/50 focus:ring-2 mt-1 accent-blue-500"
+                  className={inputStyles(errors.password)}
+                  placeholder="••••••••"
                 />
-                <span className="ml-2 text-sm text-slate-400">
-                  I agree to the{' '}
-                  <button type="button" className="text-blue-300 hover:text-blue-200 transition-colors">
-                    Terms of Service
-                  </button>{' '}
-                  and{' '}
-                  <button type="button" className="text-blue-300 hover:text-blue-200 transition-colors">
-                    Privacy Policy
-                  </button>
-                </span>
-              </label>
-              {errors.agreeToTerms && (
-                <p className="text-red-300 text-xs mt-1">{errors.agreeToTerms}</p>
-              )}
+                {errors.password && <p className="text-[#ff003c] text-[9px] font-black mt-1 uppercase">{errors.password}</p>}
+              </div>
+
+              <div>
+                <label className={labelStyles}>Verify Key</label>
+                <input
+                  type="password"
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  className={inputStyles(errors.confirmPassword)}
+                  placeholder="••••••••"
+                />
+                {errors.confirmPassword && <p className="text-[#ff003c] text-[9px] font-black mt-1 uppercase">{errors.confirmPassword}</p>}
+              </div>
             </div>
 
-            {/* Submit Button */}
+            {/* Terms Toggle */}
+            <label className="flex items-start group cursor-pointer">
+              <input
+                type="checkbox"
+                name="agreeToTerms"
+                checked={formData.agreeToTerms}
+                onChange={handleChange}
+                className="hidden"
+              />
+              <div className={`mt-0.5 w-4 h-4 border rounded flex items-center justify-center transition-all ${formData.agreeToTerms ? 'bg-[#4ade80] border-[#4ade80]' : 'border-[#0f2922] bg-[#010806]'}`}>
+                {formData.agreeToTerms && <ShieldCheck size={12} className="text-[#020d0a]" />}
+              </div>
+              <span className="ml-3 text-[10px] font-bold text-[#648a7e] uppercase tracking-wider group-hover:text-[#f0fdf4] transition-colors">
+                Accept <span className="text-[#2dd4bf]">Security Protocols</span> and Privacy Directives
+              </span>
+            </label>
+            {errors.agreeToTerms && <p className="text-[#ff003c] text-[9px] font-black uppercase mt-1">{errors.agreeToTerms}</p>}
+
+            {/* Action Button */}
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-gradient-to-t from-blue-800 via-blue-700 to-blue-600 hover:from-blue-700 hover:via-blue-600 hover:to-blue-500 text-white py-3 px-4 rounded-xl font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-blue-800/40 hover:shadow-xl hover:shadow-blue-700/50"
+              className="w-full bg-[#4ade80] hover:bg-[#2dd4bf] text-[#020d0a] py-5 rounded-2xl font-black uppercase text-xs tracking-[0.3em] transition-all transform hover:-translate-y-1 shadow-lg shadow-[#4ade80]/10 flex items-center justify-center gap-3 disabled:opacity-30"
             >
               {isLoading ? (
-                <div className="flex items-center justify-center">
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
-                  Creating Account...
-                </div>
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Node Initializing...
+                </>
               ) : (
-                'Create Account'
+                'Initialize Node'
               )}
             </button>
           </form>
 
-          {/* Sign In Link */}
-          <div className="mt-6 text-center relative z-10">
-            <p className="text-sm text-slate-400">
-              Already have an account?{' '}
+          {/* Console Switch */}
+          <div className="mt-8 text-center pt-8 border-t border-[#0f2922]">
+            <p className="text-[10px] font-black text-[#648a7e] uppercase tracking-widest">
+              Existing Operator?{' '}
               <button
                 onClick={() => navigate('/login')}
-                className="text-blue-300 hover:text-blue-200 font-medium transition-colors"
+                className="text-[#4ade80] hover:text-[#2dd4bf] transition-colors ml-2"
               >
-                Sign in here
+                Authenticate Here
               </button>
             </p>
           </div>
         </div>
 
-        {/* Back to Home */}
-        <div className="text-center mt-6">
-          <button
-            onClick={() => navigate('/')}
-            className="text-slate-400 hover:text-blue-300 text-sm transition-colors flex items-center justify-center space-x-2 mx-auto"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            <span>Back to Home</span>
-          </button>
-        </div>
+        {/* Back HUD Action */}
+        <button
+          onClick={() => navigate('/')}
+          className="mt-8 text-[#648a7e] hover:text-[#f0fdf4] text-[10px] font-black uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 mx-auto group"
+        >
+          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+          Return to Global Intelligence Hub
+        </button>
       </div>
     </div>
   );

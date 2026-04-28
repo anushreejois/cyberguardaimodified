@@ -2,190 +2,139 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
-  Home,
-  Search, 
-  Activity, 
-  Brain, 
-  Settings,
-  ChevronDown,
-  ChevronRight,
-  Globe,
-  Shield,
-  Wifi,
-  AlertTriangle,
-  BarChart3,
-  Users,
-  Info,
-  Zap,
-  Monitor  // ✅ ADDED FOR CONNECTION MONITOR
+  Home, Search, Activity, Brain, Settings, ChevronDown, 
+  Globe, Shield, Wifi, AlertTriangle, BarChart3, Users, 
+  Info, Zap, Monitor, Terminal
 } from 'lucide-react';
-
 
 const Sidebar = ({ isOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [expandedSections, setExpandedSections] = useState(['scanners', 'network']);
+  const [expandedSections, setExpandedSections] = useState(['scanners', 'network', 'ai']);
 
+  const theme = { teal: '#2dd4bf', mint: '#4ade80', moss: '#648a7e', border: '#0f2922' };
 
-  // 5-7-2 Rule Navigation Structure
   const navigationSections = [
-    {
-      id: 'dashboard',
-      title: 'Dashboard',
-      icon: Home,
-      path: '/dashboard',
-      single: true
-    },
+    { id: 'dashboard', title: 'Command Hub', icon: Home, path: '/dashboard', single: true },
     {
       id: 'scanners',
-      title: 'Security Scanners',
+      title: 'Audit Protocols',
       icon: Search,
       items: [
-        { name: 'URL Safety Checker', path: '/url-checker', icon: Globe },
-        { name: 'Website Scanner', path: '/web-scanner', icon: Shield },
-        { name: 'Vulnerability Scan', path: '/vulnerability', icon: AlertTriangle },
-        { name: 'Malware Detection', path: '/malware', icon: Zap }
+        { name: 'URL Validation', path: '/url-checker', icon: Globe },
+        { name: 'Node Scanner', path: '/web-scanner', icon: Shield },
+        { name: 'Vulnerability Sweep', path: '/vulnerability', icon: AlertTriangle },
+        { name: 'Payload Detection', path: '/malware', icon: Zap }
       ]
     },
     {
       id: 'network',
-      title: 'Network Monitor',
+      title: 'Telemetry Matrix',
       icon: Activity,
       badge: 'LIVE',
       items: [
-        { name: 'Real-time Traffic', path: '/network-monitor', icon: Wifi },
-        { name: 'Port Scanner', path: '/network/port-scanner', icon: Search },
-        { name: 'Network Alerts', path: '/network/alerts', icon: AlertTriangle },
-        { name: 'Connection Monitor', path: '/network/connections', icon: Monitor },
-        { name: 'Bandwidth Analysis', path: '/network/bandwidth', icon: BarChart3 }
+        { name: 'Traffic Flow', path: '/network-monitor', icon: Wifi },
+        { name: 'Port Analysis', path: '/network/port-scanner', icon: Search },
+        { name: 'Alert Stream', path: '/network/alerts', icon: AlertTriangle },
+        { name: 'Socket Tracker', path: '/network/connections', icon: Monitor },
+        { name: 'Bandwidth Audit', path: '/network/bandwidth', icon: BarChart3 }
       ]
     },
     {
       id: 'ai',
-      title: 'AI & Analytics',
+      title: 'Neural Engine',
       icon: Brain,
       badge: 'AI',
       items: [
-        { name: 'AI Assistant', path: '/ai-assistant', icon: Brain },
-        { name: 'Threat Intelligence', path: '/intelligence', icon: AlertTriangle }, // ✅ FIXED: now points to your ThreatIntelligenceHub
-        { name: 'Security Reports', path: '/security-reports', icon: BarChart3 }, // 🔄 Will create this
-        { name: 'Analytics Dashboard', path: '/analytics', icon: BarChart3 }, // ✅ FIXED: points to your existing AdvancedAnalyticsPage
-        { name: 'Incident Response', path: '/incident-response', icon: Shield } // 🔄 Will create this
+        { name: 'Operator Assistant', path: '/ai-assistant', icon: Terminal },
+        { name: 'Intelligence Hub', path: '/intelligence', icon: Shield },
+        { name: 'Action Reports', path: '/security-reports', icon: BarChart3 },
+        { name: 'Deep Analytics', path: '/analytics', icon: Activity },
+        { name: 'Incident Response', path: '/incident-response', icon: AlertTriangle }
       ]
     },
     {
       id: 'settings',
-      title: 'Settings',
+      title: 'System Config',
       icon: Settings,
       items: [
-        { name: 'User Management', path: '/settings/users', icon: Users },
-        { name: 'System Config', path: '/settings/config', icon: Settings },
-        { name: 'About CyberGuard', path: '/about', icon: Info }
+        { name: 'Identity Access', path: '/settings/users', icon: Users },
+        { name: 'Core Parameters', path: '/settings/config', icon: Settings },
+        { name: 'Protocol Specs', path: '/about', icon: Info }
       ]
     }
   ];
 
-
-  const toggleSection = (sectionId) => {
-    setExpandedSections(prev => 
-      prev.includes(sectionId)
-        ? prev.filter(id => id !== sectionId)
-        : [...prev, sectionId]
-    );
+  const toggleSection = (id) => {
+    setExpandedSections(prev => prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]);
   };
-
 
   const isActive = (path) => location.pathname === path;
   const isSectionActive = (items) => items?.some(item => isActive(item.path));
 
+  const textStyle = "text-[10px] font-black uppercase tracking-widest";
 
   return (
-    <aside className={`fixed left-0 top-16 bottom-0 z-40 bg-gradient-to-b from-slate-950 via-blue-950 to-slate-950 border-r border-white/10 backdrop-blur-xl transition-all duration-300 shadow-lg shadow-slate-900/50 ${
-      isOpen ? 'w-64' : 'w-16'
-    }`}>
+    <aside className={`fixed left-0 top-16 bottom-0 z-40 bg-[#020d0a] border-r border-[#0f2922] transition-all duration-300 flex flex-col ${isOpen ? 'w-64' : 'w-20'}`}>
       
-      {/* Navigation */}
-      <nav className="p-4 space-y-2 overflow-y-auto h-full">
+      {/* 📜 Navigation Ledger */}
+      <nav className="flex-1 p-4 space-y-4 overflow-y-auto custom-scrollbar">
         {navigationSections.map((section) => {
           const Icon = section.icon;
           const isExpanded = expandedSections.includes(section.id);
           const sectionActive = section.single ? isActive(section.path) : isSectionActive(section.items);
 
-
           return (
-            <div key={section.id}>
-              {/* Main Section Header */}
+            <div key={section.id} className="space-y-1.5">
+              {/* Category Header */}
               <div
-                onClick={() => {
-                  if (section.single) {
-                    navigate(section.path);
-                  } else {
-                    if (isOpen) toggleSection(section.id);
-                  }
-                }}
-                className={`flex items-center space-x-3 p-3 rounded-xl cursor-pointer transition-all duration-300 group mb-1 ${
-                  sectionActive
-                    ? 'bg-white/10 border border-white/20 text-white shadow-lg shadow-white/5'
-                    : 'hover:bg-white/5 text-slate-300 hover:text-white'
+                onClick={() => section.single ? navigate(section.path) : isOpen && toggleSection(section.id)}
+                className={`flex items-center p-3 rounded-xl cursor-pointer transition-all duration-200 group ${
+                  sectionActive ? 'bg-[#051a14] border border-[#2dd4bf]/40 shadow-[inset_0_0_10px_rgba(45,212,191,0.05)]' : 'border border-transparent hover:bg-[#051a14] hover:border-[#0f2922]'
                 }`}
               >
-                <Icon className={`w-5 h-5 flex-shrink-0 ${sectionActive ? 'text-white' : 'group-hover:text-white'}`} />
+                <div className={`p-1.5 rounded-lg mr-3 transition-colors ${sectionActive ? 'bg-[#2dd4bf]/20 text-[#2dd4bf]' : 'bg-[#010806] text-[#648a7e] group-hover:text-[#2dd4bf]'}`}>
+                  <Icon size={16} />
+                </div>
                 
                 {isOpen && (
                   <>
-                    <span className="font-semibold flex-1">{section.title}</span>
+                    <span className={`flex-1 ${textStyle} ${sectionActive ? 'text-[#f0fdf4]' : 'text-[#648a7e] group-hover:text-[#f0fdf4]'}`}>
+                      {section.title}
+                    </span>
                     
                     {section.badge && (
-                      <span className={`px-2 py-1 text-xs font-bold rounded-md border ${
-                        section.badge === 'LIVE' 
-                          ? 'bg-green-500/20 text-green-400 border-green-500/30'
-                          : 'bg-purple-500/20 text-purple-400 border-purple-500/30'
+                      <span className={`mr-2 px-1.5 py-0.5 rounded text-[8px] font-black tracking-widest border ${
+                        section.badge === 'LIVE' ? 'bg-[#4ade80]/10 text-[#4ade80] border-[#4ade80]/30' : 'bg-[#2dd4bf]/10 text-[#2dd4bf] border-[#2dd4bf]/30'
                       }`}>
                         {section.badge}
                       </span>
                     )}
                     
                     {!section.single && (
-                      <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${
-                        isExpanded ? 'rotate-180' : ''
-                      }`} />
+                      <ChevronDown size={14} className={`text-[#648a7e] transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
                     )}
                   </>
                 )}
               </div>
 
-
-              {/* Submenu Items */}
+              {/* Sub-Protocol Items */}
               {!section.single && isOpen && (
-                <div className={`ml-4 space-y-1 overflow-hidden transition-all duration-300 ${
-                  isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-                }`}>
-                  {section.items.map((item) => {
-                    const ItemIcon = item.icon;
-                    const isDisabled = item.disabled;
-                    
-                    return (
-                      <div
-                        key={item.path}
-                        onClick={() => !isDisabled && navigate(item.path)}
-                        className={`flex items-center space-x-3 p-2 rounded-lg transition-all duration-200 ${
-                          isDisabled 
-                            ? 'text-slate-500 cursor-not-allowed opacity-50'
-                            : isActive(item.path)
-                              ? 'bg-white/8 text-white border-l-2 border-white/40 cursor-pointer'
-                              : 'hover:bg-white/5 text-slate-400 hover:text-white border-l-2 border-transparent hover:border-white/20 cursor-pointer'
-                        }`}
-                      >
-                        <ItemIcon className="w-4 h-4" />
-                        <span className="text-sm font-medium">{item.name}</span>
-                        {isDisabled && (
-                          <span className="px-2 py-1 text-xs font-bold rounded-md bg-blue-500/20 text-blue-400 border border-blue-500/30 ml-auto">
-                            Soon
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })}
+                <div className={`ml-5 border-l border-[#0f2922] space-y-1 overflow-hidden transition-all duration-300 ${isExpanded ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+                  {section.items.map((item) => (
+                    <div
+                      key={item.path}
+                      onClick={() => navigate(item.path)}
+                      className={`flex items-center px-4 py-2.5 ml-2 rounded-lg cursor-pointer transition-all duration-200 ${
+                        isActive(item.path) 
+                          ? 'bg-[#2dd4bf]/10 border border-[#2dd4bf]/30 text-[#2dd4bf]' 
+                          : 'text-[#648a7e] hover:bg-[#051a14] hover:text-[#f0fdf4] border border-transparent hover:border-[#0f2922]'
+                      }`}
+                    >
+                      <item.icon size={12} className="mr-3 opacity-70" />
+                      <span className="text-[9px] font-black uppercase tracking-[0.2em]">{item.name}</span>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -193,19 +142,16 @@ const Sidebar = ({ isOpen }) => {
         })}
       </nav>
 
-
-      {/* Status Footer */}
+      {/* 📡 Status Footer */}
       {isOpen && (
-        <div className="absolute bottom-4 left-4 right-4">
-          <div className="bg-slate-800/60 border border-white/10 rounded-xl p-3 backdrop-blur-xl">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-green-500/80 to-emerald-500/80 rounded-lg flex items-center justify-center">
-                <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
-              </div>
-              <div>
-                <p className="text-white text-sm font-semibold">Security Status</p>
-                <p className="text-green-400 text-xs">All Systems Online</p>
-              </div>
+        <div className="p-4 border-t border-[#0f2922] bg-[#051a14]">
+          <div className="flex items-center space-x-3 bg-[#010806] border border-[#0f2922] p-3 rounded-xl">
+            <div className="w-8 h-8 rounded-lg bg-[#4ade80]/10 border border-[#4ade80]/30 flex items-center justify-center">
+              <div className="w-2.5 h-2.5 bg-[#4ade80] rounded-full animate-pulse shadow-[0_0_10px_#4ade80]" />
+            </div>
+            <div>
+              <p className="text-[8px] font-black text-[#648a7e] uppercase tracking-widest">Network Status</p>
+              <p className="text-[10px] font-black text-[#f0fdf4] uppercase tracking-widest mt-0.5">All Systems Nominal</p>
             </div>
           </div>
         </div>
@@ -213,6 +159,5 @@ const Sidebar = ({ isOpen }) => {
     </aside>
   );
 };
-
 
 export default Sidebar;

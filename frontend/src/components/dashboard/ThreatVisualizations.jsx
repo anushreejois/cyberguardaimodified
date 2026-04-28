@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -14,16 +14,9 @@ import {
 } from 'chart.js';
 import { Line, Pie, Bar, Doughnut } from 'react-chartjs-2';
 import { 
-  TrendingUp, 
-  Shield, 
-  Globe, 
-  Activity, 
-  AlertTriangle,
-  BarChart3,
-  PieChart,
-  Zap,
-  Eye,
-  Target
+  TrendingUp, Shield, Globe, Activity, AlertTriangle,
+  BarChart3, PieChart, Zap, Eye, Target, Terminal, Radio,
+  ShieldAlert, ChevronRight, LayoutGrid
 } from 'lucide-react';
 
 // Register ChartJS components
@@ -42,72 +35,58 @@ ChartJS.register(
 const ThreatVisualizations = ({ threatData, analytics }) => {
   const [activeChart, setActiveChart] = useState('timeline');
 
-  // Ice Crystal Chart Options (White Dominant)
+  // Arctic Forest Theme Palette
+  const theme = {
+    mint: '#4ade80',    // Safety / Success
+    teal: '#2dd4bf',    // Primary Telemetry
+    crimson: '#ff003c', // Critical Danger
+    forest: '#020d0a',  // Base
+    surface: '#051a14', // Card
+    border: '#0f2922',  // HUD Lines
+    moss: '#648a7e'     // Muted labels
+  };
+
+  // High-Fidelity HUD Chart Configuration
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
       legend: {
         position: 'top',
+        align: 'end',
         labels: {
-          color: 'rgba(255, 255, 255, 0.95)',
-          font: {
-            size: 14,
-            weight: '600'
-          },
+          color: theme.moss,
+          font: { family: 'Inter', size: 10, weight: '900' },
+          boxWidth: 8,
           usePointStyle: true,
-          pointStyle: 'circle'
+          padding: 15
         }
       },
       tooltip: {
-        backgroundColor: 'rgba(30, 58, 138, 0.95)',
-        titleColor: 'rgba(255, 255, 255, 1)',
-        bodyColor: 'rgba(191, 219, 254, 0.9)',
-        borderColor: 'rgba(255, 255, 255, 0.3)',
-        borderWidth: 2,
-        cornerRadius: 12,
-        displayColors: true,
-        bodyFont: {
-          size: 13,
-          weight: '500'
-        },
-        titleFont: {
-          size: 15,
-          weight: '600'
-        }
+        backgroundColor: theme.surface,
+        titleColor: '#f0fdf4',
+        bodyColor: theme.moss,
+        borderColor: theme.border,
+        borderWidth: 1,
+        cornerRadius: 8,
+        padding: 12,
+        bodyFont: { size: 11, weight: '600' }
       }
     },
     scales: {
       x: {
-        ticks: {
-          color: 'rgba(255, 255, 255, 0.9)',
-          font: {
-            size: 12,
-            weight: '500'
-          }
-        },
-        grid: {
-          color: 'rgba(255, 255, 255, 0.15)',
-          lineWidth: 1
-        }
+        ticks: { color: theme.moss, font: { size: 9, weight: '700' } },
+        grid: { color: 'rgba(15, 41, 34, 0.4)', lineWidth: 1 }
       },
       y: {
-        ticks: {
-          color: 'rgba(255, 255, 255, 0.9)',
-          font: {
-            size: 12,
-            weight: '500'
-          }
-        },
-        grid: {
-          color: 'rgba(255, 255, 255, 0.15)',
-          lineWidth: 1
-        }
+        ticks: { color: theme.moss, font: { size: 9, weight: '700' } },
+        grid: { color: 'rgba(15, 41, 34, 0.4)', lineWidth: 1 }
       }
     }
   };
 
-  // Timeline Chart Data - Pure White Primary
+  // --- Logic: Dataset Mapping (Preserved & Enhanced) ---
+
   const timelineData = {
     labels: analytics?.timeline?.map(item => {
       const date = new Date(item.time);
@@ -115,301 +94,190 @@ const ThreatVisualizations = ({ threatData, analytics }) => {
     }) || ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
     datasets: [
       {
-        label: 'Threats Detected',
+        label: 'NEURAL SIGNALS',
         data: analytics?.timeline?.map(item => item.count) || [15, 8, 22, 35, 28, 18],
-        borderColor: 'rgba(255, 255, 255, 0.95)',
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
-        borderWidth: 4,
+        borderColor: theme.teal,
+        backgroundColor: `${theme.teal}15`,
+        borderWidth: 3,
         fill: true,
         tension: 0.4,
-        pointBackgroundColor: 'rgba(255, 255, 255, 1)',
-        pointBorderColor: 'rgba(59, 130, 246, 0.8)',
-        pointBorderWidth: 3,
-        pointRadius: 8,
-        pointHoverRadius: 12,
-        shadowColor: 'rgba(255, 255, 255, 0.4)',
-        shadowBlur: 15
+        pointRadius: 4,
+        pointBackgroundColor: theme.teal,
       }
     ]
   };
 
-  // Threat Types Pie Chart - White & Blue Palette
   const threatTypesData = {
-    labels: analytics?.distributions?.threatTypes?.map(([type]) => type) || 
-             ['Phishing', 'Malware', 'Ransomware', 'SQL Injection', 'DDoS', 'APT'],
+    labels: analytics?.distributions?.threatTypes?.map(([type]) => type.toUpperCase()) || 
+             ['PHISHING', 'MALWARE', 'RANSOMWARE', 'SQLI', 'DDOS', 'APT'],
     datasets: [
       {
-        data: analytics?.distributions?.threatTypes?.map(([, count]) => count) || 
-              [45, 32, 28, 15, 12, 8],
-        backgroundColor: [
-          'rgba(255, 255, 255, 0.9)',
-          'rgba(191, 219, 254, 0.85)',
-          'rgba(147, 197, 253, 0.8)',
-          'rgba(59, 130, 246, 0.75)',
-          'rgba(37, 99, 235, 0.7)',
-          'rgba(30, 58, 138, 0.65)'
-        ],
-        borderColor: [
-          'rgba(255, 255, 255, 1)',
-          'rgba(191, 219, 254, 1)',
-          'rgba(147, 197, 253, 1)',
-          'rgba(59, 130, 246, 1)',
-          'rgba(37, 99, 235, 1)',
-          'rgba(30, 58, 138, 1)'
-        ],
-        borderWidth: 3,
-        hoverOffset: 12,
-        shadowColor: 'rgba(255, 255, 255, 0.3)',
-        shadowBlur: 20
+        data: analytics?.distributions?.threatTypes?.map(([, count]) => count) || [45, 32, 28, 15, 12, 8],
+        backgroundColor: [theme.teal, theme.mint, '#0d9488', '#065f46', '#064e3b', theme.crimson],
+        borderColor: theme.surface,
+        borderWidth: 4,
+        hoverOffset: 15
       }
     ]
   };
 
-  // Severity Distribution - White Primary with Color Accents
   const severityData = {
-    labels: ['Critical', 'High', 'Medium', 'Low'],
+    labels: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'],
     datasets: [
       {
-        label: 'Threats by Severity',
         data: [
           analytics?.distributions?.severity?.Critical || 12,
           analytics?.distributions?.severity?.High || 28,
           analytics?.distributions?.severity?.Medium || 45,
           analytics?.distributions?.severity?.Low || 32
         ],
-        backgroundColor: [
-          'rgba(255, 255, 255, 0.9)',      // Critical - Pure White
-          'rgba(191, 219, 254, 0.8)',      // High - Light Blue  
-          'rgba(59, 130, 246, 0.7)',       // Medium - Blue
-          'rgba(30, 58, 138, 0.6)'         // Low - Dark Blue
-        ],
-        borderColor: [
-          'rgba(255, 255, 255, 1)',
-          'rgba(191, 219, 254, 1)', 
-          'rgba(59, 130, 246, 1)',
-          'rgba(30, 58, 138, 1)'
-        ],
-        borderWidth: 3,
-        borderRadius: 12,
-        borderSkipped: false,
-        shadowColor: 'rgba(255, 255, 255, 0.3)',
-        shadowBlur: 15
+        backgroundColor: [theme.crimson, theme.teal, theme.mint, theme.moss],
+        borderColor: theme.surface,
+        borderWidth: 4,
+        borderRadius: 5
       }
     ]
   };
 
-  // Geographic Distribution - White to Blue Gradient
   const geoData = {
-    labels: analytics?.distributions?.geographic?.slice(0, 10).map(([country]) => country) || 
-            ['USA', 'China', 'Russia', 'Brazil', 'India', 'UK', 'Germany', 'France', 'Japan', 'Canada'],
+    labels: analytics?.distributions?.geographic?.slice(0, 8).map(([country]) => country.toUpperCase()) || 
+            ['USA', 'CHINA', 'RUSSIA', 'BRAZIL', 'INDIA', 'UK', 'GERMANY', 'JAPAN'],
     datasets: [
       {
-        label: 'Threats by Country',
-        data: analytics?.distributions?.geographic?.slice(0, 10).map(([, count]) => count) || 
-              [85, 72, 64, 48, 36, 28, 22, 18, 15, 12],
-        backgroundColor: [
-          'rgba(255, 255, 255, 0.9)',
-          'rgba(219, 234, 254, 0.8)',
-          'rgba(191, 219, 254, 0.8)',
-          'rgba(147, 197, 253, 0.7)',
-          'rgba(96, 165, 250, 0.7)',
-          'rgba(59, 130, 246, 0.7)',
-          'rgba(37, 99, 235, 0.6)',
-          'rgba(29, 78, 216, 0.6)',
-          'rgba(30, 64, 175, 0.6)',
-          'rgba(30, 58, 138, 0.6)'
-        ],
-        borderColor: [
-          'rgba(255, 255, 255, 1)',
-          'rgba(219, 234, 254, 1)',
-          'rgba(191, 219, 254, 1)',
-          'rgba(147, 197, 253, 1)',
-          'rgba(96, 165, 250, 1)',
-          'rgba(59, 130, 246, 1)',
-          'rgba(37, 99, 235, 1)',
-          'rgba(29, 78, 216, 1)',
-          'rgba(30, 64, 175, 1)',
-          'rgba(30, 58, 138, 1)'
-        ],
-        borderWidth: 2,
-        borderRadius: 8,
-        shadowColor: 'rgba(255, 255, 255, 0.3)',
-        shadowBlur: 12
+        label: 'VECTORS BY ORIGIN',
+        data: analytics?.distributions?.geographic?.slice(0, 8).map(([, count]) => count) || 
+              [85, 72, 64, 48, 36, 28, 22, 18],
+        backgroundColor: theme.teal,
+        borderRadius: 4,
+        barThickness: 20
       }
     ]
   };
 
   const charts = {
     timeline: {
-      component: <Line data={timelineData} options={{...chartOptions, plugins: {...chartOptions.plugins, title: { display: true, text: 'Threat Activity Timeline', color: 'rgba(255, 255, 255, 0.95)', font: { size: 16, weight: '600' } }}}} />,
-      title: 'Threat Timeline',
+      component: <Line data={timelineData} options={chartOptions} />,
+      title: 'Temporal Matrix',
       icon: TrendingUp,
-      description: '24-hour threat activity pattern'
+      desc: '24-hour signal propagation analysis'
     },
     threats: {
-      component: <Pie data={threatTypesData} options={{...chartOptions, plugins: {...chartOptions.plugins, title: { display: true, text: 'Threat Type Distribution', color: 'rgba(255, 255, 255, 0.95)', font: { size: 16, weight: '600' } }}}} />,
-      title: 'Threat Types',
+      component: <Pie data={threatTypesData} options={chartOptions} />,
+      title: 'Vector Taxonomy',
       icon: PieChart,
-      description: 'Distribution by threat categories'
+      desc: 'Distribution by adversary categories'
     },
     severity: {
-      component: <Doughnut data={severityData} options={{...chartOptions, plugins: {...chartOptions.plugins, title: { display: true, text: 'Severity Analysis', color: 'rgba(255, 255, 255, 0.95)', font: { size: 16, weight: '600' } }}}} />,
-      title: 'Severity Levels',
+      component: <Doughnut data={severityData} options={chartOptions} />,
+      title: 'Priority Audit',
       icon: AlertTriangle,
-      description: 'Threats by severity classification'
+      desc: 'Risk-level classification mapping'
     },
     geography: {
-      component: <Bar data={geoData} options={{...chartOptions, plugins: {...chartOptions.plugins, title: { display: true, text: 'Geographic Threat Sources', color: 'rgba(255, 255, 255, 0.95)', font: { size: 16, weight: '600' } }}}} />,
-      title: 'Geographic Sources',
+      component: <Bar data={geoData} options={chartOptions} />,
+      title: 'Geospatial Intel',
       icon: Globe,
-      description: 'Top 10 threat origin countries'
+      desc: 'Top origin nodes for incoming signals'
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 relative overflow-hidden">
-      {/* Ice Crystal Background Effects */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-80 h-80 bg-white/8 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-slate-300/12 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-400/8 rounded-full blur-3xl animate-pulse"></div>
-        
-        {/* Floating Chart Particles */}
-        <div className="absolute top-20 left-1/4 w-4 h-4 bg-white/70 rounded-full blur-sm animate-bounce shadow-lg shadow-white/30"></div>
-        <div className="absolute top-32 right-1/3 w-3 h-3 bg-slate-200/90 rounded-full blur-sm animate-ping shadow-lg shadow-slate-200/40"></div>
-        <div className="absolute bottom-32 left-1/3 w-2 h-2 bg-white rounded-full blur-sm animate-pulse shadow-lg shadow-white/50"></div>
+    <div className="space-y-10 animate-in fade-in duration-700">
+      
+      {/* 🧭 HUD Header Section */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#0f2922] pb-10">
+        <div className="flex items-center space-x-5">
+          <div className="p-4 bg-[#051a14] rounded-2xl border border-[#0f2922] shadow-inner">
+            <LayoutGrid className="text-[#2dd4bf]" size={32} />
+          </div>
+          <div>
+            <h2 className="text-3xl font-black uppercase tracking-tighter italic text-[#f0fdf4]">
+              Visual <span className="text-[#4ade80] not-italic">Intelligence</span>
+            </h2>
+            <p className="text-[#648a7e] text-[10px] font-black uppercase tracking-[0.4em] mt-1">Multi-dimensional neural analytics engine</p>
+          </div>
+        </div>
+        <div className="flex items-center space-x-3 bg-[#010806] px-5 py-2.5 rounded-xl border border-[#0f2922]">
+          <Radio className="text-[#4ade80] animate-pulse" size={14} />
+          <span className="text-[10px] font-black uppercase tracking-widest text-[#648a7e]">Telemetry Uplink: <span className="text-[#f0fdf4]">Synchronized</span></span>
+        </div>
       </div>
 
-      <div className="relative z-10 p-6">
-        <div className="max-w-7xl mx-auto space-y-8">
-          
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-gradient-to-br from-slate-800/90 to-blue-900/90 border-2 border-white/20 rounded-2xl flex items-center justify-center shadow-lg shadow-white/10 mx-auto mb-4 backdrop-blur-xl">
-              <BarChart3 className="w-8 h-8 text-white" />
-            </div>
-            <h1 className="text-4xl font-bold text-white mb-2 drop-shadow-lg">
-              Threat Intelligence Visualizations
-            </h1>
-            <p className="text-slate-300/90 text-lg">Advanced visual analysis of cybersecurity threats</p>
-          </div>
-
-          {/* Chart Navigation */}
-          <div className="bg-slate-900/60 border-2 border-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-slate-900/50">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center space-x-3">
-                <Target className="w-6 h-6 text-white" />
-                <h2 className="text-2xl font-bold text-white drop-shadow-lg">
-                  Interactive Threat Analytics
-                </h2>
-              </div>
-              <div className="flex items-center space-x-2 px-3 py-2 bg-white/10 border border-white/20 rounded-lg backdrop-blur-xl">
-                <Activity className="w-4 h-4 text-white animate-pulse" />
-                <span className="text-sm font-semibold text-white">Live Data</span>
-              </div>
-            </div>
-
-            {/* Chart Selector */}
-            <div className="flex flex-wrap gap-3 mb-8">
-              {Object.entries(charts).map(([key, chart]) => {
-                const Icon = chart.icon;
-                return (
-                  <button
-                    key={key}
-                    onClick={() => setActiveChart(key)}
-                    className={`flex items-center space-x-3 px-6 py-3 rounded-xl font-semibold transition-all duration-300 backdrop-blur-xl ${
-                      activeChart === key
-                        ? 'bg-white/15 border-2 border-white/30 text-white shadow-lg shadow-white/20'
-                        : 'bg-slate-700/60 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 hover:border-white/20'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
-                    <span>{chart.title}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active Chart Display */}
-            <div className="bg-slate-800/40 border-2 border-white/10 rounded-xl p-6 backdrop-blur-xl shadow-inner">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-white/15 border border-white/20 rounded-xl flex items-center justify-center backdrop-blur-xl">
-                    {React.createElement(charts[activeChart].icon, { className: "w-5 h-5 text-white" })}
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-bold text-white">{charts[activeChart].title}</h3>
-                    <p className="text-sm text-slate-300/80">{charts[activeChart].description}</p>
-                  </div>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        {/* 🎮 Command Console: Selector Column */}
+        <div className="lg:col-span-1 space-y-4">
+          <h4 className="text-[10px] font-black text-[#648a7e] uppercase tracking-[0.4em] mb-4 pl-2">Selection Matrix</h4>
+          {Object.entries(charts).map(([key, chart]) => {
+            const Icon = chart.icon;
+            const isActive = activeChart === key;
+            return (
+              <button
+                key={key}
+                onClick={() => setActiveChart(key)}
+                className={`w-full flex items-center p-5 rounded-2xl border-2 transition-all duration-500 group relative overflow-hidden ${
+                  isActive 
+                    ? 'bg-[#051a14] border-[#2dd4bf] shadow-[0_0_25px_rgba(45,212,191,0.1)]' 
+                    : 'bg-[#010806] border-[#0f2922] hover:border-[#648a7e]/40'
+                }`}
+              >
+                <div className={`p-2.5 rounded-xl mr-4 transition-colors ${isActive ? 'bg-[#2dd4bf] text-[#020d0a]' : 'bg-[#051a14] text-[#648a7e] border border-[#0f2922]'}`}>
+                  <Icon size={18} />
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Eye className="w-4 h-4 text-white/80" />
-                  <span className="text-sm text-white/80">Real-time Analysis</span>
+                <div className="text-left">
+                  <span className={`block text-xs font-black uppercase tracking-widest ${isActive ? 'text-[#f0fdf4]' : 'text-[#648a7e]'}`}>{chart.title}</span>
+                  <span className="text-[8px] font-bold text-[#648a7e] uppercase opacity-60">ID: PROTOCOL_{key.toUpperCase()}</span>
                 </div>
-              </div>
-              
-              {/* Chart Container */}
-              <div className="h-96 relative bg-slate-700/30 rounded-lg border border-white/5 p-4 backdrop-blur-xl">
-                {charts[activeChart].component}
-              </div>
-            </div>
-          </div>
+                {isActive && <div className="absolute right-4 top-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-[#4ade80] rounded-full shadow-[0_0_8px_#4ade80]" />}
+              </button>
+            );
+          })}
+        </div>
 
-          {/* Quick Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div className="bg-slate-900/60 border-2 border-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-slate-900/50 hover:shadow-white/10 transition-all duration-300">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-white/15 border-2 border-white/20 rounded-2xl flex items-center justify-center backdrop-blur-xl">
-                  <BarChart3 className="w-6 h-6 text-white" />
-                </div>
-                <Zap className="w-5 h-5 text-white animate-pulse" />
-              </div>
-              <div className="text-3xl font-bold text-white mb-1 drop-shadow-lg">
-                {analytics?.summary?.totalThreats || 1247}
-              </div>
-              <div className="text-slate-300/90 text-sm font-semibold">Total Threats Analyzed</div>
-            </div>
-
-            <div className="bg-slate-800/60 border-2 border-white/15 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-slate-800/40 hover:shadow-white/5 transition-all duration-300">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-white/20 border-2 border-white/30 rounded-2xl flex items-center justify-center backdrop-blur-xl">
-                  <AlertTriangle className="w-6 h-6 text-white animate-pulse" />
-                </div>
-                <Activity className="w-5 h-5 text-white animate-pulse" />
-              </div>
-              <div className="text-3xl font-bold text-white mb-1 drop-shadow-lg">
-                {analytics?.summary?.criticalThreats || 89}
-              </div>
-              <div className="text-slate-300/90 text-sm font-semibold">Critical Threats</div>
+        {/* 📊 Active Viewport */}
+        <div className="lg:col-span-3">
+          <div className="nordic-card bg-[#051a14] border border-[#0f2922] p-8 shadow-2xl relative overflow-hidden h-full">
+            <div className="flex items-center justify-between mb-8">
+               <div className="flex items-center space-x-4">
+                 <div className="p-3 bg-[#010806] border border-[#0f2922] rounded-xl">
+                   {React.createElement(charts[activeChart].icon, { size: 20, className: "text-[#2dd4bf]" })}
+                 </div>
+                 <div>
+                   <h3 className="text-lg font-black text-[#f0fdf4] uppercase tracking-tight">{charts[activeChart].title}</h3>
+                   <p className="text-[10px] font-black text-[#648a7e] uppercase tracking-widest">{charts[activeChart].desc}</p>
+                 </div>
+               </div>
+               <div className="flex items-center space-x-2 text-[9px] font-black text-[#4ade80] uppercase tracking-[0.2em] bg-[#010806] px-4 py-2 rounded-lg border border-[#0f2922]">
+                  <Terminal size={12} />
+                  <span>Real-time Visualization Active</span>
+               </div>
             </div>
 
-            <div className="bg-blue-900/50 border-2 border-white/15 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-blue-900/30 hover:shadow-white/5 transition-all duration-300">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-white/20 border-2 border-white/30 rounded-2xl flex items-center justify-center backdrop-blur-xl">
-                  <Globe className="w-6 h-6 text-white" />
-                </div>
-                <TrendingUp className="w-5 h-5 text-white" />
-              </div>
-              <div className="text-3xl font-bold text-white mb-1 drop-shadow-lg">
-                {analytics?.distributions?.geographic?.length || 45}
-              </div>
-              <div className="text-slate-200/90 text-sm font-semibold">Countries Affected</div>
-            </div>
-
-            <div className="bg-indigo-900/50 border-2 border-white/15 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-indigo-900/30 hover:shadow-white/5 transition-all duration-300">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-12 h-12 bg-white/20 border-2 border-white/30 rounded-2xl flex items-center justify-center backdrop-blur-xl">
-                  <Shield className="w-6 h-6 text-white" />
-                </div>
-                <Activity className="w-5 h-5 text-white animate-pulse" />
-              </div>
-              <div className="text-3xl font-bold text-white mb-1 drop-shadow-lg">
-                {Math.round((analytics?.summary?.averageConfidence || 0.94) * 100)}%
-              </div>
-              <div className="text-slate-200/90 text-sm font-semibold">Average Confidence</div>
+            <div className="h-[400px] w-full bg-[#010806]/20 rounded-2xl border border-[#0f2922]/50 p-6">
+               {charts[activeChart].component}
             </div>
           </div>
         </div>
+      </div>
+
+      {/* 🏷️ Node Metrics Strip */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[
+          { label: 'Intelligence Yield', val: analytics?.summary?.totalThreats || 1247, icon: BarChart3, color: theme.teal },
+          { label: 'Critical Signal Density', val: analytics?.summary?.criticalThreats || 89, icon: ShieldAlert, color: theme.crimson },
+          { label: 'Network Origin Count', val: analytics?.distributions?.geographic?.length || 45, icon: Globe, color: theme.teal },
+          { label: 'Neural Confidence Index', val: `${Math.round((analytics?.summary?.averageConfidence || 0.94) * 100)}%`, icon: Zap, color: theme.mint }
+        ].map((m, i) => (
+          <div key={i} className="nordic-card p-6 bg-[#051a14] border border-[#0f2922] group hover:border-[#2dd4bf]/40 transition-all flex items-center space-x-5">
+             <div className="p-3 bg-[#010806] border border-[#0f2922] rounded-xl group-hover:border-[#2dd4bf]/30 transition-colors">
+               <m.icon size={20} style={{ color: m.color }} />
+             </div>
+             <div>
+               <p className="text-[8px] font-black text-[#648a7e] uppercase tracking-[0.2em] mb-1">{m.label}</p>
+               <p className="text-2xl font-black text-[#f0fdf4] tracking-tighter">{m.val}</p>
+             </div>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
 import { STORAGE_KEYS } from '../utils/constants';
+import apiClient from '../services/api/apiClient';
 
-// Initial state
 const initialState = {
   user: null,
   token: null,
@@ -10,28 +10,22 @@ const initialState = {
   error: null,
 };
 
-// Action types
 const ActionTypes = {
-  LOGIN_START: 'LOGIN_START',
-  LOGIN_SUCCESS: 'LOGIN_SUCCESS',
-  LOGIN_FAILURE: 'LOGIN_FAILURE',
+  AUTH_START: 'AUTH_START',
+  AUTH_SUCCESS: 'AUTH_SUCCESS',
+  AUTH_FAILURE: 'AUTH_FAILURE',
   LOGOUT: 'LOGOUT',
   SET_LOADING: 'SET_LOADING',
   CLEAR_ERROR: 'CLEAR_ERROR',
   UPDATE_USER: 'UPDATE_USER',
 };
 
-// Reducer
 const authReducer = (state, action) => {
   switch (action.type) {
-    case ActionTypes.LOGIN_START:
-      return {
-        ...state,
-        isLoading: true,
-        error: null,
-      };
+    case ActionTypes.AUTH_START:
+      return { ...state, isLoading: true, error: null };
     
-    case ActionTypes.LOGIN_SUCCESS:
+    case ActionTypes.AUTH_SUCCESS:
       return {
         ...state,
         user: action.payload.user,
@@ -41,7 +35,7 @@ const authReducer = (state, action) => {
         error: null,
       };
     
-    case ActionTypes.LOGIN_FAILURE:
+    case ActionTypes.AUTH_FAILURE:
       return {
         ...state,
         user: null,
@@ -52,22 +46,13 @@ const authReducer = (state, action) => {
       };
     
     case ActionTypes.LOGOUT:
-      return {
-        ...initialState,
-        isLoading: false,
-      };
+      return { ...initialState, isLoading: false };
     
     case ActionTypes.SET_LOADING:
-      return {
-        ...state,
-        isLoading: action.payload,
-      };
+      return { ...state, isLoading: action.payload };
     
     case ActionTypes.CLEAR_ERROR:
-      return {
-        ...state,
-        error: null,
-      };
+      return { ...state, error: null };
     
     case ActionTypes.UPDATE_USER:
       return {
@@ -80,68 +65,94 @@ const authReducer = (state, action) => {
   }
 };
 
-// Create context
 const AuthContext = createContext();
 
-// Auth provider component
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
-  // Check for existing session on mount
-  useEffect(() => {
+  /**
+   * 🛡️ Persistence Logic: Initialize from LocalStorage
+   */
+  const initializeAuth = useCallback(async () => {
     const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
     const userData = localStorage.getItem(STORAGE_KEYS.USER);
 
     if (token && userData) {
       try {
         const user = JSON.parse(userData);
+        // Sync the apiClient immediately so refresh works
+        apiClient.setToken(token); 
+        
         dispatch({
-          type: ActionTypes.LOGIN_SUCCESS,
+          type: ActionTypes.AUTH_SUCCESS,
           payload: { user, token },
         });
+
+        // Optional: Verify token with backend
+        // const res = await apiClient.get('/auth/me');
+        // if (!res.success) throw new Error("Session Expired");
+
       } catch (error) {
-        console.error('Error parsing stored user data:', error);
+        console.error('Neural Link: Session corrupted or expired');
         localStorage.removeItem(STORAGE_KEYS.TOKEN);
         localStorage.removeItem(STORAGE_KEYS.USER);
+        apiClient.setToken(null);
       }
     }
     
     dispatch({ type: ActionTypes.SET_LOADING, payload: false });
   }, []);
 
-  // Actions
+  useEffect(() => {
+    initializeAuth();
+  }, [initializeAuth]);
+
+  /**
+   * 🚀 Authentication Actions
+   */
   const login = async (credentials) => {
-    dispatch({ type: ActionTypes.LOGIN_START });
-    
+    dispatch({ type: ActionTypes.AUTH_START });
     try {
-      // This will be replaced with actual API call
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(credentials),
-      });
+      // Swapped fetch for apiClient
+      const response = await apiClient.post('/auth/login', credentials);
       
-      if (!response.ok) {
-        throw new Error('Login failed');
+      if (response.success) {
+        const { token, user } = response;
+        
+        localStorage.setItem(STORAGE_KEYS.TOKEN, token);
+        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+        
+        apiClient.setToken(token); // Update global headers
+        
+        dispatch({
+          type: ActionTypes.AUTH_SUCCESS,
+          payload: { user, token },
+        });
+        return response;
+      } else {
+        throw new Error(response.message || 'Authentication Failed');
       }
-      
-      const data = await response.json();
-      
-      // Store in localStorage
-      localStorage.setItem(STORAGE_KEYS.TOKEN, data.token);
-      localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(data.user));
-      
-      dispatch({
-        type: ActionTypes.LOGIN_SUCCESS,
-        payload: data,
-      });
-      
-      return data;
     } catch (error) {
       dispatch({
-        type: ActionTypes.LOGIN_FAILURE,
-        payload: error.message,
+        type: ActionTypes.AUTH_FAILURE,
+        payload: error.message || 'Neural Link Error',
       });
+      throw error;
+    }
+  };
+
+  const register = async (userData) => {
+    dispatch({ type: ActionTypes.AUTH_START });
+    try {
+      const response = await apiClient.post('/auth/register', userData);
+      if (response.success) {
+        dispatch({ type: ActionTypes.SET_LOADING, payload: false });
+        return response;
+      } else {
+        throw new Error(response.message || 'Node Initialization Failed');
+      }
+    } catch (error) {
+      dispatch({ type: ActionTypes.AUTH_FAILURE, payload: error.message });
       throw error;
     }
   };
@@ -149,17 +160,15 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem(STORAGE_KEYS.TOKEN);
     localStorage.removeItem(STORAGE_KEYS.USER);
+    apiClient.setToken(null); // Clear global headers
     dispatch({ type: ActionTypes.LOGOUT });
   };
 
-  const clearError = () => {
-    dispatch({ type: ActionTypes.CLEAR_ERROR });
-  };
+  const clearError = () => dispatch({ type: ActionTypes.CLEAR_ERROR });
 
   const updateUser = (userData) => {
     dispatch({ type: ActionTypes.UPDATE_USER, payload: userData });
     
-    // Update localStorage
     const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER) || '{}');
     const updatedUser = { ...currentUser, ...userData };
     localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(updatedUser));
@@ -168,6 +177,7 @@ export const AuthProvider = ({ children }) => {
   const value = {
     ...state,
     login,
+    register,
     logout,
     clearError,
     updateUser,
@@ -180,7 +190,6 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-// Custom hook to use auth context
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

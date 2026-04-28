@@ -1,7 +1,12 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useState, useEffect } from 'react';
 import Papa from 'papaparse';
-import { Database, BarChart3, Shield, AlertTriangle, Eye, Zap, Globe, Activity } from 'lucide-react';
+import { 
+  Database, BarChart3, Shield, AlertTriangle, Eye, Zap, 
+  Globe, Activity, Loader2, Terminal, Radio, ShieldCheck, 
+  ChevronRight, Cpu, HardDrive, Filter 
+} from 'lucide-react';
 
 const CSVAnalytics = () => {
   const [csvData, setCsvData] = useState({});
@@ -9,27 +14,38 @@ const CSVAnalytics = () => {
   const [activeDataset, setActiveDataset] = useState('threats');
   const [, setError] = useState('');
 
+  // Arctic Forest Theme Palette
+  const theme = {
+    mint: '#4ade80',    // Success / Primary Data
+    teal: '#2dd4bf',    // Selection / Active
+    crimson: '#ff003c', // Danger / High Risk
+    forest: '#020d0a',  // Base Background
+    surface: '#051a14', // Card Background
+    border: '#0f2922',  // HUD Grid lines
+    moss: '#648a7e'     // Muted Technical Text
+  };
+
   const datasets = {
     threats: {
-      name: 'Threat Intelligence',
+      name: 'Neural Threat Feed',
       file: '/assets/data/datasets/threat data set/Cyber-Threat-Intelligence-Custom-Data_new_processed.csv',
-      color: 'slate',
+      color: theme.teal,
       icon: AlertTriangle,
-      description: 'Global threat intelligence and attack vectors'
+      desc: 'Global signal correlation and attack vector matrix'
     },
     advanced: {
-      name: 'Advanced Cybersecurity',
+      name: 'APT Intel Ledger',
       file: '/assets/data/datasets/threat data set/advanced_cybersecurity_data.csv',
-      color: 'blue', 
+      color: theme.mint,
       icon: Shield,
-      description: 'Advanced persistent threats and security metrics'
+      desc: 'Persistent adversary heuristics and lateral metrics'
     },
     breaches: {
-      name: 'Data Breaches',
+      name: 'Data Breach Archive',
       file: '/assets/data/datasets/threat data set/Data_Breach_Notifications_Affecting_Washington_Residents__Personal_Information_Breakdown.csv',
-      color: 'indigo',
+      color: theme.crimson,
       icon: Database,
-      description: 'Data breach incidents and impact analysis'
+      desc: 'Exfiltration audit trails and PII breakdown'
     }
   };
 
@@ -37,7 +53,6 @@ const CSVAnalytics = () => {
     const loadCSVData = async () => {
       setLoading(true);
       const loadedData = {};
-
       try {
         for (const [key, dataset] of Object.entries(datasets)) {
           try {
@@ -49,79 +64,39 @@ const CSVAnalytics = () => {
               complete: (results) => {
                 loadedData[key] = {
                   ...dataset,
-                  data: results.data.slice(0, 100), // First 100 rows for performance
+                  data: results.data.slice(0, 100),
                   totalRows: results.data.length,
                   columns: results.meta.fields || []
                 };
-              },
-              error: (error) => {
-                console.error(`Error parsing ${dataset.name}:`, error);
               }
             });
           } catch (error) {
-            console.error(`Error loading ${dataset.name}:`, error);
-            loadedData[key] = {
-              ...dataset,
-              data: [],
-              totalRows: 0,
-              columns: [],
-              error: 'Failed to load dataset'
-            };
+            console.error(`Link Failure ${dataset.name}:`, error);
           }
         }
-
         setCsvData(loadedData);
       } catch (error) {
-        setError('Failed to load CSV data');
+        setError('Global Data Sync Failure');
       } finally {
-        setLoading(false);
+        setTimeout(() => setLoading(false), 800);
       }
     };
-
     loadCSVData();
   }, []);
 
-  const getColorClasses = (color) => {
-    const colors = {
-      slate: 'bg-white/10 border-white/20 text-white backdrop-blur-xl shadow-lg shadow-white/10',
-      blue: 'bg-blue-800/60 border-blue-600/40 text-blue-100 backdrop-blur-xl shadow-lg shadow-blue-800/20',
-      indigo: 'bg-indigo-800/60 border-indigo-600/40 text-indigo-100 backdrop-blur-xl shadow-lg shadow-indigo-800/20'
-    };
-    return colors[color] || colors.slate;
-  };
-
-  const getInactiveClasses = () => {
-    return 'bg-slate-700/60 border-white/10 text-slate-300 hover:border-white/20 hover:text-white backdrop-blur-xl shadow-lg shadow-slate-700/20';
-  };
-
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 relative overflow-hidden">
-        {/* Ice Crystal Background Effects */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-32 -right-32 w-80 h-80 bg-white/5 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-slate-300/10 rounded-full blur-3xl animate-pulse"></div>
-        </div>
-
-        <div className="relative z-10 p-6">
-          <div className="max-w-7xl mx-auto">
-            <div className="bg-slate-900/60 border-2 border-white/10 backdrop-blur-xl rounded-2xl p-12 shadow-lg shadow-slate-900/50">
-              <div className="text-center">
-                <div className="w-16 h-16 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-6 shadow-lg shadow-white/20"></div>
-                <h3 className="text-2xl font-bold text-white mb-3 drop-shadow-lg">Processing CSV Data</h3>
-                <p className="text-slate-300/90 text-lg">Loading cybersecurity datasets with Ice Crystal precision...</p>
-                
-                {/* Loading indicators */}
-                <div className="mt-8 space-y-3">
-                  <div className="flex items-center justify-center space-x-2">
-                    <div className="w-2 h-2 bg-white/80 rounded-full animate-bounce"></div>
-                    <div className="w-2 h-2 bg-white/60 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
-                    <div className="w-2 h-2 bg-white/40 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
-                  </div>
-                  <p className="text-slate-400 text-sm">Parsing threat intelligence...</p>
-                </div>
-              </div>
+      <div className="min-h-screen bg-[#020d0a] flex items-center justify-center p-6">
+        <div className="text-center space-y-6">
+          <div className="relative">
+            <Loader2 className="w-16 h-16 text-[#4ade80] animate-spin mx-auto" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Database size={20} className="text-[#2dd4bf] animate-pulse" />
             </div>
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-xl font-black text-[#f0fdf4] uppercase tracking-[0.3em]">Processing Neural Data</h3>
+            <p className="text-[#648a7e] text-[10px] font-black uppercase tracking-[0.4em]">Calibrating Cybersecurity Matrix...</p>
           </div>
         </div>
       </div>
@@ -131,221 +106,172 @@ const CSVAnalytics = () => {
   const currentDataset = csvData[activeDataset];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-950 relative overflow-hidden">
-      {/* Ice Crystal Background Effects */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-80 h-80 bg-white/5 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 bg-slate-300/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-400/5 rounded-full blur-3xl animate-pulse"></div>
+    <div className="min-h-screen bg-[#020d0a] text-[#f0fdf4] p-8 selection:bg-[#4ade80] selection:text-[#020d0a]">
+      <div className="max-w-7xl mx-auto space-y-10 animate-in fade-in duration-1000">
         
-        {/* Floating Data Particles */}
-        <div className="absolute top-20 left-1/4 w-3 h-3 bg-white/60 rounded-full blur-sm animate-bounce shadow-lg shadow-white/20"></div>
-        <div className="absolute top-32 right-1/3 w-2 h-2 bg-slate-200/80 rounded-full blur-sm animate-ping shadow-lg shadow-slate-200/30"></div>
-        <div className="absolute bottom-32 left-1/3 w-1 h-1 bg-white/90 rounded-full blur-sm animate-pulse shadow-lg shadow-white/40"></div>
-      </div>
-
-      <div className="relative z-10 p-6">
-        <div className="max-w-7xl mx-auto space-y-8">
-          
-          {/* Header */}
-          <div className="text-center mb-8">
-            <div className="w-16 h-16 bg-gradient-to-br from-slate-800/90 to-blue-900/90 border-2 border-white/20 rounded-2xl flex items-center justify-center shadow-lg shadow-white/10 mx-auto mb-4 backdrop-blur-xl">
-              <BarChart3 className="w-8 h-8 text-white" />
+        {/* 🧭 HUD Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#0f2922] pb-10">
+          <div className="space-y-4">
+            <div className="flex items-center space-x-3">
+              <div className="p-3 bg-[#051a14] rounded-xl border border-[#0f2922] shadow-inner">
+                <BarChart3 className="text-[#2dd4bf]" size={32} />
+              </div>
+              <div>
+                <h1 className="text-4xl font-black uppercase tracking-tighter italic">Intelligence <span className="text-[#4ade80] not-italic">Analytics</span></h1>
+                <p className="text-[#648a7e] text-[10px] font-black uppercase tracking-[0.4em] mt-1">Real-time analysis of multi-vector datasets</p>
+              </div>
             </div>
-            <h1 className="text-4xl font-bold text-white mb-2 drop-shadow-lg">
-              Cybersecurity Data Analytics
-            </h1>
-            <p className="text-slate-300/90 text-lg">Real-time analysis of threat intelligence datasets</p>
           </div>
-
-          {/* Dataset Selection */}
-          <div className="flex space-x-4 overflow-x-auto pb-2">
-            {Object.entries(datasets).map(([key, dataset]) => {
-              const data = csvData[key];
-              const Icon = dataset.icon;
-              const isActive = activeDataset === key;
-              
-              return (
-                <button
-                  key={key}
-                  onClick={() => setActiveDataset(key)}
-                  className={`flex-shrink-0 p-6 rounded-xl border-2 transition-all duration-300 min-w-[200px] ${
-                    isActive ? getColorClasses(dataset.color) : getInactiveClasses()
-                  }`}
-                >
-                  <div className="flex items-center space-x-3 mb-3">
-                    <Icon className="w-6 h-6" />
-                    <div className="text-lg font-bold">
-                      {data?.totalRows?.toLocaleString() || 0}
-                    </div>
-                  </div>
-                  <div className="text-sm font-semibold mb-1">{dataset.name}</div>
-                  <div className="text-xs opacity-75 mb-2">
-                    {data?.columns?.length || 0} columns
-                  </div>
-                  <div className="text-xs opacity-60">
-                    {dataset.description}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Dataset Overview */}
-          {currentDataset && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Data Preview */}
-              <div className="lg:col-span-2">
-                <div className="bg-slate-900/60 border-2 border-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-slate-900/50">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 bg-gradient-to-br from-slate-800/90 to-blue-900/90 border-2 border-white/20 rounded-2xl flex items-center justify-center shadow-lg shadow-white/10 backdrop-blur-xl">
-                        <Database className="w-6 h-6 text-white" />
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-bold text-white drop-shadow-lg">
-                          {currentDataset.name} Dataset
-                        </h3>
-                        <p className="text-slate-300/80 text-sm">{currentDataset.description}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-2 px-4 py-2 bg-white/10 border border-white/20 rounded-xl backdrop-blur-xl">
-                      <Eye className="w-4 h-4 text-white/80" />
-                      <span className="text-sm font-semibold text-white">
-                        {currentDataset.totalRows?.toLocaleString()} records
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Data Table */}
-                  {currentDataset.data && currentDataset.data.length > 0 ? (
-                    <div className="overflow-x-auto bg-slate-800/30 rounded-xl border border-white/5 backdrop-blur-xl">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b border-white/10">
-                            {currentDataset.columns.slice(0, 4).map((column, index) => (
-                              <th key={index} className="text-left py-4 px-4 text-white font-semibold bg-slate-700/50">
-                                {column}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {currentDataset.data.slice(0, 10).map((row, index) => (
-                            <tr key={index} className="border-b border-white/5 hover:bg-white/5 transition-colors duration-200">
-                              {currentDataset.columns.slice(0, 4).map((column, colIndex) => (
-                                <td key={colIndex} className="py-3 px-4 text-slate-300">
-                                  <div className="max-w-48 truncate">
-                                    {row[column] || '-'}
-                                  </div>
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="text-center py-12 bg-slate-800/30 rounded-xl border border-white/5 backdrop-blur-xl">
-                      <Globe className="w-12 h-12 text-white/50 mx-auto mb-4" />
-                      <div className="text-slate-300 font-medium">No data available</div>
-                      <div className="text-slate-400 text-sm mt-1">Dataset could not be loaded</div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Dataset Statistics */}
-              <div className="space-y-6">
-                <div className="bg-slate-900/60 border-2 border-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-slate-900/50">
-                  <h4 className="text-lg font-bold text-white mb-4 flex items-center space-x-2">
-                    <Activity className="w-5 h-5" />
-                    <span>Dataset Statistics</span>
-                  </h4>
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-center p-3 bg-white/5 rounded-lg border border-white/10">
-                      <span className="text-slate-300 font-medium">Total Records:</span>
-                      <span className="text-white font-bold text-lg">
-                        {currentDataset.totalRows?.toLocaleString() || 0}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-white/5 rounded-lg border border-white/10">
-                      <span className="text-slate-300 font-medium">Columns:</span>
-                      <span className="text-white font-bold text-lg">
-                        {currentDataset.columns?.length || 0}
-                      </span>
-                    </div>
-                    <div className="flex justify-between items-center p-3 bg-white/5 rounded-lg border border-white/10">
-                      <span className="text-slate-300 font-medium">Sample Size:</span>
-                      <span className="text-white font-bold text-lg">
-                        {currentDataset.data?.length || 0}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Column Information */}
-                <div className="bg-slate-900/60 border-2 border-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-slate-900/50">
-                  <h4 className="text-lg font-bold text-white mb-4 flex items-center space-x-2">
-                    <Zap className="w-5 h-5" />
-                    <span>Data Columns</span>
-                  </h4>
-                  <div className="space-y-2 max-h-64 overflow-y-auto">
-                    {currentDataset.columns?.map((column, index) => (
-                      <div key={index} className="flex items-center justify-between py-2 px-3 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors duration-200">
-                        <span className="text-slate-200 text-sm font-medium truncate">
-                          {column}
-                        </span>
-                        <span className="text-xs text-slate-400 font-mono">
-                          #{index + 1}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Analysis Insights */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-slate-900/60 border-2 border-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-slate-900/50">
-              <div className="flex items-center mb-4">
-                <div className="w-12 h-12 bg-white/10 border-2 border-white/20 rounded-2xl flex items-center justify-center mr-4 backdrop-blur-xl">
-                  <AlertTriangle className="w-6 h-6 text-white" />
-                </div>
-                <h4 className="text-lg font-bold text-white">Threat Analysis</h4>
-              </div>
-              <p className="text-slate-300/90 text-sm">
-                AI-powered analysis of threat patterns and attack vectors from your cybersecurity datasets.
-              </p>
-            </div>
-
-            <div className="bg-slate-900/60 border-2 border-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-slate-900/50">
-              <div className="flex items-center mb-4">
-                <div className="w-12 h-12 bg-blue-800/60 border-2 border-blue-600/40 rounded-2xl flex items-center justify-center mr-4 backdrop-blur-xl">
-                  <BarChart3 className="w-6 h-6 text-blue-100" />
-                </div>
-                <h4 className="text-lg font-bold text-white">Data Visualization</h4>
-              </div>
-              <p className="text-slate-300/90 text-sm">
-                Interactive charts and graphs showing security trends and breach patterns from your data.
-              </p>
-            </div>
-
-            <div className="bg-slate-900/60 border-2 border-white/10 backdrop-blur-xl rounded-2xl p-6 shadow-lg shadow-slate-900/50">
-              <div className="flex items-center mb-4">
-                <div className="w-12 h-12 bg-indigo-800/60 border-2 border-indigo-600/40 rounded-2xl flex items-center justify-center mr-4 backdrop-blur-xl">
-                  <Zap className="w-6 h-6 text-indigo-100" />
-                </div>
-                <h4 className="text-lg font-bold text-white">Predictive Models</h4>
-              </div>
-              <p className="text-slate-300/90 text-sm">
-                Machine learning models trained on your data to predict future security threats and vulnerabilities.
-              </p>
-            </div>
+          <div className="flex items-center space-x-4 bg-[#010806] px-5 py-3 rounded-xl border border-[#0f2922]">
+            <Radio className="text-[#4ade80] animate-pulse" size={16} />
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#648a7e]">Node: <span className="text-[#f0fdf4]">Data Processor Active</span></span>
           </div>
         </div>
+
+        {/* 🗂️ Dataset Switcher HUD */}
+        <div className="flex space-x-4 overflow-x-auto pb-4 custom-scrollbar">
+          {Object.entries(datasets).map(([key, dataset]) => {
+            const data = csvData[key];
+            const isActive = activeDataset === key;
+            const Icon = dataset.icon;
+            
+            return (
+              <button
+                key={key}
+                onClick={() => setActiveDataset(key)}
+                className={`flex-shrink-0 p-6 rounded-2xl border-2 transition-all duration-500 min-w-[260px] text-left group relative overflow-hidden ${
+                  isActive 
+                    ? 'bg-[#051a14] border-[#2dd4bf] shadow-[0_0_30px_rgba(45,212,191,0.1)]' 
+                    : 'bg-[#010806] border-[#0f2922] hover:border-[#648a7e]/50'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-6 relative z-10">
+                  <div className={`p-3 rounded-xl ${isActive ? 'bg-[#2dd4bf] text-[#020d0a]' : 'bg-[#051a14] text-[#648a7e] border border-[#0f2922]'}`}>
+                    <Icon size={20} />
+                  </div>
+                  <div className={`text-2xl font-black tracking-tighter ${isActive ? 'text-[#f0fdf4]' : 'text-[#648a7e]'}`}>
+                    {data?.totalRows ? (data.totalRows / 1000).toFixed(1) + 'K' : '0'}
+                  </div>
+                </div>
+                <div className="relative z-10">
+                  <h4 className={`text-xs font-black uppercase tracking-widest ${isActive ? 'text-[#2dd4bf]' : 'text-[#f0fdf4]'}`}>{dataset.name}</h4>
+                  <p className="text-[9px] font-bold text-[#648a7e] uppercase mt-2 leading-relaxed">{dataset.desc}</p>
+                </div>
+                {/* Background ID decor */}
+                <div className="absolute -bottom-4 -right-4 opacity-[0.03] pointer-events-none group-hover:opacity-[0.06] transition-opacity">
+                  <Icon size={100} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 📊 Central Analysis Grid */}
+        {currentDataset && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            {/* --- Data Preview Matrix --- */}
+            <div className="lg:col-span-2 space-y-6">
+              <div className="nordic-card bg-[#051a14] border border-[#0f2922] overflow-hidden shadow-2xl">
+                <div className="p-6 border-b border-[#0f2922] bg-[#010806]/60 flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <Database size={18} className="text-[#2dd4bf]" />
+                    <h3 className="text-xs font-black text-[#f0fdf4] uppercase tracking-widest">Protocol Preview</h3>
+                  </div>
+                  <div className="flex items-center space-x-2 text-[9px] font-black text-[#648a7e] uppercase bg-[#010806] px-3 py-1.5 rounded-lg border border-[#0f2922]">
+                    <Eye size={12} className="text-[#4ade80]" />
+                    <span>Visualizing TOP 10 Nodes</span>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto p-4 bg-[#010806]/30">
+                  <table className="w-full text-left border-separate border-spacing-y-1">
+                    <thead>
+                      <tr>
+                        {currentDataset.columns.slice(0, 4).map((col, i) => (
+                          <th key={i} className="px-5 py-4 text-[9px] font-black text-[#648a7e] uppercase tracking-[0.2em] border-b border-[#0f2922]">
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#0f2922]/20">
+                      {currentDataset.data.slice(0, 10).map((row, i) => (
+                        <tr key={i} className="group hover:bg-[#2dd4bf]/5 transition-colors">
+                          {currentDataset.columns.slice(0, 4).map((col, ci) => (
+                            <td key={ci} className="px-5 py-4 text-[11px] font-mono text-[#f0fdf4]/80 group-hover:text-[#4ade80] transition-colors">
+                              <div className="max-w-[150px] truncate">{row[col] || 'NULL'}</div>
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Functional Insights HUD */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {[
+                  { title: 'Pattern Heuristics', desc: 'AI-driven analysis of threat repetition.', icon: Activity, color: theme.teal },
+                  { title: 'Visual Matrix', desc: 'Interactive correlation of breach signals.', icon: BarChart3, color: theme.mint },
+                  { title: 'Predictive Load', desc: 'Probability models for future vectors.', icon: Zap, color: theme.teal }
+                ].map((insight, i) => (
+                  <div key={i} className="nordic-card p-6 bg-[#051a14] border border-[#0f2922] group hover:border-[#4ade80]/30 transition-all">
+                    <div className="p-3 bg-[#010806] rounded-xl border border-[#0f2922] w-fit mb-4 group-hover:border-[#2dd4bf]/40 transition-colors">
+                      <insight.icon size={20} style={{ color: insight.color }} />
+                    </div>
+                    <h4 className="text-[10px] font-black text-[#f0fdf4] uppercase tracking-widest">{insight.title}</h4>
+                    <p className="text-[9px] text-[#648a7e] font-bold uppercase mt-2 leading-relaxed">{insight.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* --- Technical Sidebar --- */}
+            <div className="space-y-6">
+              {/* Node Stats */}
+              <div className="nordic-card p-8 bg-[#051a14] border border-[#0f2922] shadow-2xl">
+                <div className="flex items-center gap-3 mb-8">
+                  <Cpu size={18} className="text-[#4ade80]" />
+                  <h4 className="text-xs font-black text-[#f0fdf4] uppercase tracking-widest">Dataset Diagnostics</h4>
+                </div>
+                <div className="space-y-4">
+                  {[
+                    { label: 'Total Signal Count', val: currentDataset.totalRows?.toLocaleString(), icon: Radio },
+                    { label: 'Attribute Density', val: currentDataset.columns?.length, icon: Filter },
+                    { label: 'Live Buffer Size', val: currentDataset.data?.length, icon: HardDrive }
+                  ].map((stat, i) => (
+                    <div key={i} className="flex items-center justify-between p-4 bg-[#010806] rounded-xl border border-[#0f2922] group hover:border-[#2dd4bf]/30 transition-all">
+                      <div className="flex items-center gap-3">
+                        <stat.icon size={14} className="text-[#648a7e]" />
+                        <span className="text-[9px] font-black text-[#648a7e] uppercase">{stat.label}</span>
+                      </div>
+                      <span className="text-sm font-black text-[#4ade80]">{stat.val}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Column Registry Matrix */}
+              <div className="nordic-card p-8 bg-[#051a14] border border-[#0f2922] shadow-2xl">
+                <div className="flex items-center gap-3 mb-6">
+                  <Terminal size={18} className="text-[#2dd4bf]" />
+                  <h4 className="text-xs font-black text-[#f0fdf4] uppercase tracking-widest">Node Attributes</h4>
+                </div>
+                <div className="space-y-2 max-h-[300px] overflow-y-auto custom-scrollbar pr-2">
+                  {currentDataset.columns?.map((col, i) => (
+                    <div key={i} className="flex items-center justify-between p-3 bg-[#010806]/60 rounded-lg border border-[#0f2922] hover:bg-[#051a14] transition-all">
+                      <span className="text-[10px] font-mono text-[#648a7e] uppercase truncate max-w-[140px]">{col}</span>
+                      <span className="text-[9px] font-black text-[#2dd4bf]">ID:{String(i + 1).padStart(2, '0')}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+          </div>
+        )}
       </div>
     </div>
   );

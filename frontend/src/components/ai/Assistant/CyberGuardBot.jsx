@@ -1,14 +1,15 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Send, Bot, User, Shield, AlertTriangle, CheckCircle, Loader, Minimize2, BookOpen, TerminalSquare
+  Send, Bot, User, Shield, AlertTriangle, CheckCircle, Loader2, 
+  Minimize2, BookOpen, Terminal, Cpu, Radio, Sparkles, ChevronRight
 } from 'lucide-react';
 import ChatbotService from '../../../services/ai/chatbotService';
 
 const ICONS = {
   shield: Shield,
   book: BookOpen,
-  scan: TerminalSquare
+  scan: Terminal
 };
 
 function getSuggestedIcon(icon) {
@@ -19,7 +20,7 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      content: "Hello! I'm CyberGuard AI, your cybersecurity expert. I can help with threat analysis, vulnerability assessment, security best practices, and incident response. What would you like to know about cybersecurity today?",
+      content: "Uplink established. I am CyberGuard AI. Awaiting command for threat analysis, vulnerability assessment, or protocol optimization.",
       timestamp: new Date().toISOString(),
       metadata: {},
       actions: [],
@@ -34,7 +35,17 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
   const inputRef = useRef(null);
   const [typing, setTyping] = useState(false);
 
-  // Auto-scroll
+  // Arctic Forest Theme
+  const theme = {
+    mint: '#4ade80',
+    teal: '#2dd4bf',
+    crimson: '#ff003c',
+    forest: '#020d0a',
+    surface: '#051a14',
+    border: '#0f2922',
+    moss: '#648a7e'
+  };
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, typing]);
@@ -50,7 +61,7 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
     })();
   }, []);
 
-  // Incremental display by segments for "real-time" UI
+  // --- Logic Preserved: Incremental Segment Display ---
   const processAssistantSegments = (segments, result) => {
     let msgObj = {
       role: 'assistant',
@@ -74,9 +85,7 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
       if (segIdx >= segments.length) {
         setMessages(prev =>
           prev.map(m =>
-            m.isTyping
-              ? { ...m, content: fullContent, isTyping: false }
-              : m
+            m.isTyping ? { ...m, content: fullContent, isTyping: false } : m
           )
         );
         setTyping(false);
@@ -87,7 +96,6 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
       let subIdx = 0;
       const inTypeDelay = result.data.typing_simulation?.typing_delay_ms || 25;
 
-      // Animate each segment: text and highlight
       const typeInner = () => {
         if (subIdx <= seg.content.length) {
           setMessages(prev =>
@@ -98,7 +106,7 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
                     content:
                       fullContent +
                       (seg.type === 'highlight'
-                        ? `<span class="text-cyan-400 font-semibold">${seg.content.slice(0, subIdx)}</span>`
+                        ? `<span style="color: ${theme.teal}; font-weight: 800;">${seg.content.slice(0, subIdx)}</span>`
                         : seg.content.slice(0, subIdx)),
                     segments: [...(m.segments || []), { ...seg, display: seg.content.slice(0, subIdx) }]
                   }
@@ -110,7 +118,7 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
         } else {
           fullContent +=
             seg.type === 'highlight'
-              ? `<span class="text-cyan-400 font-semibold">${seg.content}</span>`
+              ? `<span style="color: ${theme.teal}; font-weight: 800;">${seg.content}</span>`
               : seg.content;
           segIdx++;
           animateSegment();
@@ -134,7 +142,6 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
     try {
       const result = await ChatbotService.sendMessage(userMessage, messages);
       if (result.success) {
-        // Prefer segments (for incremental effect)
         if (result.data.segments && Array.isArray(result.data.segments)) {
           processAssistantSegments(result.data.segments, result);
         } else {
@@ -157,12 +164,11 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
       } else {
         setTyping(false);
         setLoading(false);
-        setError(result.error?.message || 'Unknown error');
         setMessages(prev => [
           ...prev,
           {
             role: 'assistant',
-            content: `Error: ${result.error?.message}. Please try again.`,
+            content: `CRITICAL ERROR: ${result.error?.message}. Neural uplink failed.`,
             timestamp: new Date().toISOString(),
             isError: true
           }
@@ -171,229 +177,181 @@ const CyberGuardBot = ({ isMinimized = false, onToggleMinimize }) => {
     } catch (e) {
       setTyping(false);
       setLoading(false);
-      setError('Network error. Please check your connection.');
-    }
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
+      setError('Connection Timeout: Neural Link Offline');
     }
   };
 
   const getStatusColor = () => {
     switch (status) {
-      case 'active': return 'text-green-400';
-      case 'degraded': return 'text-yellow-400';
-      case 'error': return 'text-red-400';
-      default: return 'text-gray-400';
+      case 'active': return theme.mint;
+      case 'degraded': return '#fbbf24';
+      case 'error': return theme.crimson;
+      default: return theme.moss;
     }
   };
 
-  const getStatusIcon = () => {
-    switch (status) {
-      case 'active': return <CheckCircle size={16} />;
-      case 'degraded': return <AlertTriangle size={16} />;
-      case 'error': return <AlertTriangle size={16} />;
-      default: return <Shield size={16} />;
-    }
-  };
-
-  // Render safely, even with HTML segments
   const renderMessageContent = message => {
     if (message.segments && Array.isArray(message.segments)) {
       return (
         <span>
           {message.segments.map((seg, i) =>
             seg.type === "highlight" ?
-              <span key={i} className="text-cyan-400 font-semibold">{seg.display || seg.content}</span>
+              <span key={i} style={{ color: theme.teal }} className="font-black">{seg.display || seg.content}</span>
               : <span key={i}>{seg.display || seg.content}</span>
           )}
         </span>
       );
     }
-    // fallback
     return <span dangerouslySetInnerHTML={{ __html: message.content }} />;
   };
 
-  // Render action chips
-  const renderActions = (actions) => (
-    actions && actions.length > 0 ? (
-      <div className="flex flex-wrap gap-2 mt-3">
-        {actions.map((action, idx) => {
-          const Icon = getSuggestedIcon(action.icon);
-          return (
-            <button
-              key={action.label + idx}
-              className="flex items-center space-x-2 text-xs bg-blue-900 border border-blue-700 hover:bg-cyan-700/50 hover:text-white px-3 py-1 rounded-full transition-colors shadow"
-              onClick={() => {
-                // You can customize action handling here
-                alert(`Action: ${action.label} (type: ${action.actionType})`);
-              }}
-            >
-              <Icon className="w-3 h-3" />
-              <span>{action.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    ) : null
-  );
-
   if (isMinimized) {
     return (
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-8 right-8 z-[100]">
         <button
           onClick={onToggleMinimize}
-          className="bg-gradient-to-br from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white p-5 rounded-full shadow-xl hover:shadow-2xl relative"
-          aria-label="Open CyberGuard AI"
+          className="bg-[#051a14] border border-[#2dd4bf]/40 text-[#2dd4bf] p-5 rounded-2xl shadow-2xl hover:border-[#4ade80] hover:text-[#4ade80] transition-all transform hover:-translate-y-1 relative group"
         >
-          <Bot size={30} className="animate-pulse" />
-          <span className="absolute top-1 right-1 w-4 h-4 bg-green-400 rounded-full shadow-lg animate-ping" />
+          <Bot size={28} />
+          <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#4ade80] rounded-full shadow-[0_0_10px_#4ade80] animate-pulse" />
+          <div className="absolute right-full mr-4 top-1/2 -translate-y-1/2 px-3 py-1 bg-[#010806] border border-[#0f2922] rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#f0fdf4]">Initialize Assistant</span>
+          </div>
         </button>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-full max-w-lg bg-gradient-to-br from-slate-900 to-indigo-950 text-white border border-gray-700 rounded-xl shadow-2xl overflow-hidden">
+    <div className="fixed bottom-8 right-8 z-[100] flex flex-col h-[650px] w-[420px] bg-[#020d0a] border border-[#0f2922] rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.5)] overflow-hidden animate-in slide-in-from-bottom-10 duration-500">
 
-      {/* Header */}
-      <header className="bg-gradient-to-r from-blue-900 to-purple-900 flex justify-between items-center px-6 py-4 border-b border-gray-700 rounded-t-xl shadow-md">
-        <div className="flex items-center space-x-3">
+      {/* 🧭 Terminal Header */}
+      <header className="bg-[#051a14] border-b border-[#0f2922] flex justify-between items-center px-6 py-5">
+        <div className="flex items-center space-x-4">
           <div className="relative">
-            <Shield className="text-blue-400" size={24} />
-            <span className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${
-              status === 'active' ? 'bg-green-400 animate-pulse' :
-              status === 'degraded' ? 'bg-yellow-400 animate-pulse' :
-              'bg-red-400 animate-pulse'
-            }`} />
+            <div className="p-2 bg-[#010806] rounded-xl border border-[#0f2922]">
+              <Cpu size={20} className="text-[#2dd4bf]" />
+            </div>
+            <span 
+              className="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-[#051a14] animate-pulse" 
+              style={{ backgroundColor: getStatusColor() }} 
+            />
           </div>
           <div>
-            <h2 className="text-xl font-semibold tracking-wide">CyberGuard AI</h2>
-            <div className={`flex items-center space-x-1 mt-1 text-sm ${getStatusColor()}`}>
-              {getStatusIcon()}
-              <span className="capitalize">{status}</span>
+            <h2 className="text-sm font-black tracking-[0.2em] text-[#f0fdf4] uppercase">CyberGuard <span className="text-[#2dd4bf]">AI</span></h2>
+            <div className="flex items-center space-x-1.5 mt-0.5">
+               <Radio size={10} style={{ color: getStatusColor() }} />
+               <span className="text-[9px] font-black uppercase tracking-widest" style={{ color: getStatusColor() }}>Node: {status}</span>
             </div>
           </div>
         </div>
-        <button
-          onClick={onToggleMinimize}
-          aria-label="Minimize Chat"
-          className="text-gray-400 hover:text-white transition-colors"
-        >
-          <Minimize2 size={20} />
+        <button onClick={onToggleMinimize} className="text-[#648a7e] hover:text-[#ff003c] transition-colors p-1">
+          <Minimize2 size={18} />
         </button>
       </header>
 
-      {/* Messages */}
-      <main className="flex-1 overflow-y-auto p-5 space-y-4 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-900 bg-gradient-to-t from-gray-800/80 to-gray-900/60 relative">
+      {/* 🛰️ Neural Feed (Messages) */}
+      <main className="flex-1 overflow-y-auto p-6 space-y-6 bg-[#010806]/30 custom-scrollbar">
         {messages.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[75%] rounded-2xl p-4 shadow-lg ${
+            <div className={`max-w-[85%] rounded-2xl p-4 relative ${
               msg.role === 'user'
-                ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white ml-4'
+                ? 'bg-[#2dd4bf] text-[#020d0a] font-bold shadow-[0_10px_20px_rgba(45,212,191,0.1)]'
                 : msg.isError
-                  ? 'bg-red-900/70 border border-red-700 text-red-300 mr-4'
-                  : 'bg-gray-800 border border-gray-700 text-gray-200 mr-4'
-            } border-l-4 ${
-              msg.role === 'assistant' ? 'border-blue-500' : 'border-blue-700'
-            } animate-fadeIn`}>
+                  ? 'bg-[#ff003c]/10 border border-[#ff003c]/30 text-[#ff003c] font-bold'
+                  : 'bg-[#051a14] border border-[#0f2922] text-[#f0fdf4]'
+            }`}>
               <div className="flex items-start space-x-3">
                 <div className="flex-shrink-0 mt-1">
                   {msg.avatar?.emoji ? (
-                    <span className="text-xl">{msg.avatar.emoji}</span>
+                    <span className="text-lg">{msg.avatar.emoji}</span>
                   ) : msg.role === 'assistant' ? (
-                    <Shield size={18} className="text-blue-400" />
+                    <Terminal size={14} className={msg.isError ? 'text-[#ff003c]' : 'text-[#4ade80]'} />
                   ) : (
-                    <User size={18} className="text-blue-300" />
+                    <User size={14} className="text-[#020d0a]" />
                   )}
                 </div>
-                <div className="whitespace-pre-line text-sm leading-relaxed break-words">
+                <div className="text-xs leading-relaxed break-words font-medium">
                   {renderMessageContent(msg)}
                 </div>
               </div>
-              <div className="flex justify-between mt-2 text-xs text-gray-400 font-mono">
-                <span>{new Date(msg.timestamp).toLocaleTimeString()}</span>
-                <span>
-                  {msg.metadata?.aiConfidence !== undefined &&
-                    <span className={`mr-2 ${msg.metadata.aiConfidence < 0.8 ? 'text-yellow-400' : 'text-cyan-400'}`}>
-                      AI {Math.round((msg.metadata.aiConfidence || 0) * 100)}%
-                    </span>
-                  }
-                  {msg.usage && <span>{msg.usage.total_tokens} tokens</span>}
-                </span>
+
+              {/* Metadata Footer */}
+              <div className="flex justify-between items-center mt-3 pt-2 border-t border-[#0f2922]/30 text-[8px] font-black uppercase tracking-widest opacity-60">
+                <span>{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                {msg.metadata?.aiConfidence && (
+                  <span style={{ color: msg.metadata.aiConfidence > 0.8 ? theme.mint : '#fbbf24' }}>
+                    Confidence: {Math.round(msg.metadata.aiConfidence * 100)}%
+                  </span>
+                )}
               </div>
-              {msg.metadata?.securityTags && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {msg.metadata.securityTags.map(tag => (
-                    <span key={tag} className="inline-block bg-cyan-900 text-cyan-200 text-2xs px-2 py-1 rounded font-semibold tracking-wide uppercase shadow-sm">{tag}</span>
-                  ))}
+
+              {/* Action Chips */}
+              {msg.actions && msg.actions.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-4">
+                  {msg.actions.map((action, i) => {
+                    const Icon = getSuggestedIcon(action.icon);
+                    return (
+                      <button
+                        key={i}
+                        className="flex items-center space-x-2 text-[9px] font-black uppercase tracking-widest bg-[#010806] border border-[#0f2922] hover:border-[#2dd4bf] text-[#648a7e] hover:text-[#2dd4bf] px-3 py-1.5 rounded-lg transition-all"
+                        onClick={() => alert(`Command: ${action.label}`)}
+                      >
+                        <Icon size={10} />
+                        <span>{action.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
-              {renderActions(msg.actions)}
             </div>
           </div>
         ))}
-
         {loading && (
-          <div className="absolute bottom-10 left-8 flex items-center space-x-3 text-blue-400 animate-pulse">
-            <Loader size={16} />
-            <span>CyberGuard AI is analyzing...</span>
+          <div className="flex items-center space-x-3 text-[#2dd4bf] animate-pulse ml-2">
+            <Loader2 size={14} className="animate-spin" />
+            <span className="text-[9px] font-black uppercase tracking-[0.2em]">Neural Synthesis...</span>
           </div>
         )}
-        <div ref={messagesEndRef}></div>
+        <div ref={messagesEndRef} />
       </main>
 
-      {/* Input */}
-      <footer className="px-5 py-3 bg-gradient-to-t from-gray-900 to-gray-800 border-t border-gray-700 flex items-center space-x-3 rounded-b-xl">
-        <textarea
-          ref={inputRef}
-          rows={1}
-          maxLength={1000}
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyPress={e => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-              e.preventDefault();
-              sendMessage();
-            }
-          }}
-          placeholder="Ask me about cybersecurity threats, vulnerabilities or best practices..."
-          className="flex-1 resize-none bg-gray-800 rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          disabled={loading}
-          style={{ maxHeight: 100 }}
-        />
-        <button
-          onClick={sendMessage}
-          disabled={loading || !input.trim()}
-          aria-label="Send message"
-          className="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-700 disabled:cursor-not-allowed p-3 rounded-lg transition-colors flex items-center justify-center"
-        >
-          {loading ? <Loader className="animate-spin" size={20} /> : <Send size={20} />}
-        </button>
-      </footer>
-
-      {/* Quick Suggestions */}
-      <div className="bg-gradient-to-tr from-gray-800 to-gray-900 border-t border-gray-700 p-4 flex flex-wrap gap-2 rounded-b-xl shadow-inner">
-        {[
-          "Latest security threats",
-          "Vulnerability scan tips",
-          "Incident response plan",
-          "Best security practices"
-        ].map(suggestion => (
-          <button
-            key={suggestion}
-            onClick={() => setInput(suggestion)}
+      {/* 🎮 Command Input */}
+      <footer className="p-4 bg-[#051a14] border-t border-[#0f2922]">
+        <div className="flex items-center space-x-3 bg-[#010806] border border-[#0f2922] rounded-2xl p-1 focus-within:border-[#2dd4bf] transition-all">
+          <textarea
+            ref={inputRef}
+            rows={1}
+            value={input}
+            onChange={e => setInput(e.target.value)}
+            onKeyPress={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
+            placeholder="Initialize protocol query..."
+            className="flex-1 bg-transparent border-none px-4 py-3 text-xs text-[#f0fdf4] placeholder-[#648a7e] outline-none resize-none max-h-32"
             disabled={loading}
-            type="button"
-            className="text-xs bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-full transition-colors"
+          />
+          <button
+            onClick={sendMessage}
+            disabled={loading || !input.trim()}
+            className="bg-[#2dd4bf] text-[#020d0a] p-3 rounded-xl hover:bg-[#4ade80] disabled:bg-[#0f2922] disabled:text-[#648a7e] transition-all shadow-lg"
           >
-            {suggestion}
+            {loading ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
           </button>
-        ))}
-      </div>
+        </div>
+
+        {/* Quick Suggestions HUD */}
+        <div className="flex flex-wrap gap-2 mt-4">
+          {[ "Threat Report", "Port Audit", "Vulnerability Fixes" ].map(suggestion => (
+            <button
+              key={suggestion}
+              onClick={() => setInput(suggestion)}
+              disabled={loading}
+              className="text-[8px] font-black uppercase tracking-widest bg-[#010806] border border-[#0f2922] text-[#648a7e] hover:text-[#4ade80] px-3 py-1.5 rounded-lg transition-all"
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+      </footer>
     </div>
   );
 };

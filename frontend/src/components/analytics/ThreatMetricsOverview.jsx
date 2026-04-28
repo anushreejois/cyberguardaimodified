@@ -1,19 +1,30 @@
+/* eslint-disable no-unused-vars */
 import React from 'react';
+import { 
+  Shield, AlertTriangle, Activity, CheckCircle, 
+  Zap, Clock, Target, ShieldAlert, TrendingUp, TrendingDown 
+} from 'lucide-react';
 
-const ThreatMetricsOverview = () => {
-  // Mock data for Phase 1 (will be replaced with real data in Phase 5)
+const ThreatMetricsOverview = ({ refreshing = false }) => {
+  // Arctic Forest High-Visibility Specs
+  const theme = {
+    mint: '#4ade80',    // Safety/Success
+    teal: '#2dd4bf',    // Neutral/Active
+    crimson: '#ff003c', // Danger/Critical
+    moss: '#648a7e',    // Secondary Labels
+    surface: '#051a14', // Card Background
+    border: '#0f2922'   // Grid lines
+  };
+
   const metrics = [
     {
       id: 'active-threats',
       title: 'Active Threats',
       value: 24,
-      unit: '',
       change: '+12%',
       changeType: 'increase',
-      icon: '🚨',
-      bgColor: 'from-red-500/20 to-red-600/10',
-      borderColor: 'border-red-500/30',
-      iconBg: 'bg-red-500/20'
+      icon: ShieldAlert,
+      color: theme.crimson,
     },
     {
       id: 'mttd',
@@ -22,34 +33,27 @@ const ThreatMetricsOverview = () => {
       unit: 'min',
       change: '-8%',
       changeType: 'decrease',
-      icon: '⏱️',
-      bgColor: 'from-green-500/20 to-green-600/10',
-      borderColor: 'border-green-500/30',
-      iconBg: 'bg-green-500/20'
+      icon: Clock,
+      color: theme.teal,
     },
     {
       id: 'vulnerabilities',
       title: 'Vulnerabilities',
       value: 156,
-      unit: '',
       change: '+5%',
       changeType: 'increase',
-      icon: '🔍',
-      bgColor: 'from-yellow-500/20 to-yellow-600/10',
-      borderColor: 'border-yellow-500/30',
-      iconBg: 'bg-yellow-500/20'
+      icon: Target,
+      color: theme.teal,
     },
     {
       id: 'risk-score',
-      title: 'Risk Score',
+      title: 'Neural Risk Index',
       value: 7.8,
       unit: '/10',
       change: '-3%',
       changeType: 'decrease',
-      icon: '📊',
-      bgColor: 'from-cyan-500/20 to-cyan-600/10',
-      borderColor: 'border-cyan-500/30',
-      iconBg: 'bg-cyan-500/20'
+      icon: Activity,
+      color: theme.crimson,
     },
     {
       id: 'incidents',
@@ -58,10 +62,8 @@ const ThreatMetricsOverview = () => {
       unit: 'today',
       change: '+2',
       changeType: 'increase',
-      icon: '⚠️',
-      bgColor: 'from-orange-500/20 to-orange-600/10',
-      borderColor: 'border-orange-500/30',
-      iconBg: 'bg-orange-500/20'
+      icon: AlertTriangle,
+      color: theme.crimson,
     },
     {
       id: 'compliance',
@@ -70,85 +72,79 @@ const ThreatMetricsOverview = () => {
       unit: '%',
       change: '+1%',
       changeType: 'increase',
-      icon: '✅',
-      bgColor: 'from-blue-500/20 to-blue-600/10',
-      borderColor: 'border-blue-500/30',
-      iconBg: 'bg-blue-500/20'
+      icon: CheckCircle,
+      color: theme.mint,
     }
   ];
 
-  const getChangeColor = (changeType) => {
-    return changeType === 'increase' 
-      ? 'text-red-400' 
-      : 'text-green-400';
-  };
-
-  const getChangeIcon = (changeType) => {
-    return changeType === 'increase' ? '↗️' : '↘️';
-  };
-
   return (
-    <div className="space-y-4">
-      {/* Section Header */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-6">
+      {/* 🧭 HUD Header */}
+      <div className="flex items-end justify-between px-1">
         <div>
-          <h2 className="text-2xl font-bold text-white">Threat Metrics Overview</h2>
-          <p className="text-gray-400 mt-1">Key performance indicators for security monitoring</p>
+          <h2 className="text-[10px] font-black text-[#4ade80] uppercase tracking-[0.4em] mb-1">Intelligence Overview</h2>
+          <h3 className="text-3xl font-black text-[#f0fdf4] uppercase tracking-tighter">Threat Metrics Matrix</h3>
         </div>
-        <div className="text-sm text-gray-400">
-          Updated 2 minutes ago
+        <div className="flex items-center space-x-3 text-[10px] font-black text-[#648a7e] uppercase tracking-widest">
+           <div className={`w-2 h-2 rounded-full ${refreshing ? 'bg-[#4ade80] animate-ping' : 'bg-[#0f2922]'}`} />
+           <span>{refreshing ? 'Syncing Neural Feed...' : 'Uplink: Synchronized'}</span>
         </div>
       </div>
 
-      {/* Metrics Grid */}
+      {/* 📊 Metrics Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {metrics.map((metric) => (
           <div
             key={metric.id}
-            className={`relative overflow-hidden rounded-xl bg-gradient-to-br ${metric.bgColor} 
-                       backdrop-blur-sm border ${metric.borderColor} p-6 hover:scale-105 
-                       transition-transform duration-200 cursor-pointer group`}
+            className="nordic-card group relative overflow-hidden bg-[#051a14] border border-[#0f2922] p-8 hover:border-[#2dd4bf]/40 transition-all duration-500 hover:-translate-y-1 shadow-2xl"
           >
-            {/* Background Pattern */}
-            <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
-              <div className="w-full h-full bg-gradient-to-br from-white to-transparent rounded-full transform translate-x-8 -translate-y-8"></div>
-            </div>
-            
-            {/* Content */}
-            <div className="relative z-10">
-              {/* Header */}
-              <div className="flex items-center justify-between mb-4">
-                <div className={`w-12 h-12 ${metric.iconBg} rounded-lg flex items-center justify-center text-xl`}>
-                  {metric.icon}
-                </div>
-                <div className={`flex items-center space-x-1 text-sm ${getChangeColor(metric.changeType)}`}>
-                  <span>{getChangeIcon(metric.changeType)}</span>
-                  <span className="font-medium">{metric.change}</span>
-                </div>
-              </div>
-              
-              {/* Value */}
-              <div className="mb-2">
-                <div className="flex items-baseline space-x-1">
-                  <span className="text-3xl font-bold text-white">
-                    {typeof metric.value === 'number' && metric.value > 1000 
-                      ? (metric.value / 1000).toFixed(1) + 'k' 
-                      : metric.value}
-                  </span>
-                  {metric.unit && (
-                    <span className="text-lg text-gray-400">{metric.unit}</span>
-                  )}
-                </div>
-              </div>
-              
-              {/* Title */}
-              <div>
-                <h3 className="text-gray-300 font-medium">{metric.title}</h3>
-              </div>
+            {/* Background HUD Decor */}
+            <div className="absolute top-0 right-0 p-4 opacity-[0.03] group-hover:opacity-[0.07] transition-opacity">
+               <metric.icon size={120} />
             </div>
 
-            {/* Hover Effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
+            <div className="relative z-10">
+              {/* Card Header: Icon & Trend */}
+              <div className="flex items-start justify-between mb-8">
+                <div className="p-3 bg-[#010806] rounded-xl border border-[#0f2922] group-hover:border-[#2dd4bf]/30 transition-colors">
+                  <metric.icon size={24} style={{ color: metric.color }} />
+                </div>
+                
+                <div className={`flex items-center space-x-1.5 px-3 py-1 bg-[#010806] rounded-full border border-[#0f2922] ${
+                  metric.changeType === 'increase' && metric.id !== 'compliance' ? 'text-[#ff003c]' : 'text-[#4ade80]'
+                }`}>
+                  {metric.changeType === 'increase' ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                  <span className="text-[10px] font-black tracking-widest uppercase">{metric.change}</span>
+                </div>
+              </div>
+
+              {/* Card Body: Value & Unit */}
+              <div className="space-y-1">
+                <div className="flex items-baseline space-x-2">
+                  <span className="text-4xl font-black text-[#f0fdf4] tracking-tighter">
+                    {metric.value}
+                  </span>
+                  {metric.unit && (
+                    <span className="text-xs font-black text-[#648a7e] uppercase tracking-widest">{metric.unit}</span>
+                  )}
+                </div>
+                <h4 className="text-[10px] font-black text-[#648a7e] uppercase tracking-[0.2em] pt-1 group-hover:text-[#2dd4bf] transition-colors">
+                  {metric.title}
+                </h4>
+              </div>
+
+              {/* Progress Detail HUD */}
+              <div className="mt-6 h-1 w-full bg-[#010806] rounded-full overflow-hidden border border-[#0f2922]">
+                 <div 
+                  className="h-full transition-all duration-1000 ease-out" 
+                  style={{ 
+                    backgroundColor: metric.color, 
+                    width: '65%', // Mock progress
+                    boxShadow: `0 0 10px ${metric.color}`
+                  }} 
+                 />
+              </div>
+            </div>
           </div>
         ))}
       </div>

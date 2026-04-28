@@ -1,13 +1,9 @@
+/* eslint-disable no-unused-vars */
 import React, { useState, useEffect } from 'react';
 import { 
-  Wallet, 
-  Link, 
-  Unlink, 
-  AlertCircle, 
-  CheckCircle, 
-  Loader,
-  Copy,
-  ExternalLink
+  Wallet, Link, Unlink, AlertCircle, CheckCircle, 
+  Loader2, Copy, ExternalLink, ShieldCheck, Zap,
+  Globe, Database, Cpu, Terminal, Radio
 } from 'lucide-react';
 import web3Service from '../../services/blockchain/web3Service';
 
@@ -20,11 +16,20 @@ const BlockchainConnector = () => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState(null);
 
+  // Arctic Forest Theme
+  const theme = {
+    mint: '#4ade80',
+    teal: '#2dd4bf',
+    crimson: '#ff003c',
+    forest: '#020d0a',
+    surface: '#051a14',
+    border: '#0f2922',
+    moss: '#648a7e'
+  };
+
   useEffect(() => {
-    // Check if already connected on component mount
     checkConnection();
 
-    // Listen for account changes
     web3Service.onAccountChange((newAccount) => {
       if (newAccount) {
         setAccount(newAccount);
@@ -34,12 +39,9 @@ const BlockchainConnector = () => {
       }
     });
 
-    // Listen for network changes
     web3Service.onNetworkChange((newChainId) => {
       setChainId(newChainId);
-      if (isConnected) {
-        updateAccountInfo();
-      }
+      if (isConnected) updateAccountInfo();
     });
   }, [isConnected]);
 
@@ -53,7 +55,7 @@ const BlockchainConnector = () => {
         setChainId(info.chainId);
         setIsConnected(true);
       } catch (error) {
-        console.error('Connection check failed:', error);
+        console.error("Ledger Link Failure:", error);
       }
     }
   };
@@ -65,27 +67,22 @@ const BlockchainConnector = () => {
       setNetwork(info.network);
       setChainId(info.chainId);
     } catch (error) {
-      console.error('Failed to update account info:', error);
+      console.error("Failed to sync ledger data");
     }
   };
 
   const handleConnect = async () => {
     setIsConnecting(true);
     setError(null);
-
     try {
       const result = await web3Service.connectWallet();
-      
       setAccount(result.account);
       setBalance(result.balance);
       setNetwork(result.network);
       setChainId(result.chainId);
       setIsConnected(true);
-      
-      console.log('✅ Blockchain connected successfully');
     } catch (error) {
       setError(error.message);
-      console.error('❌ Connection failed:', error.message);
     } finally {
       setIsConnecting(false);
     }
@@ -99,201 +96,166 @@ const BlockchainConnector = () => {
     setChainId(null);
     setIsConnected(false);
     setError(null);
-    console.log('🔌 Blockchain disconnected');
   };
 
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    // Could add a toast notification here
-  };
+  const copyToClipboard = (text) => navigator.clipboard.writeText(text);
 
   const formatAddress = (address) => {
     if (!address) return '';
-    return `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+    return `${address.substring(0, 8)}...${address.substring(address.length - 6)}`;
   };
 
-  const getNetworkColor = (chainId) => {
-    switch (chainId) {
-      case 1: return 'text-blue-600 bg-blue-100'; // Mainnet
-      case 1337: return 'text-emerald-600 bg-emerald-100'; // Ganache
-      case 11155111: return 'text-yellow-600 bg-yellow-100'; // Sepolia
-      default: return 'text-gray-600 bg-gray-100';
+  const getNetworkStyle = (id) => {
+    switch (id) {
+      case 1: return { label: 'ETHEREUM MAINNET', color: theme.teal };
+      case 1337: return { label: 'GANACHE LOCAL', color: theme.mint };
+      case 11155111: return { label: 'SEPOLIA TESTNET', color: '#fbbf24' };
+      default: return { label: 'UNKNOWN NETWORK', color: theme.moss };
     }
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-          <Wallet className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+    <div className="nordic-card p-8 bg-[#051a14] border border-[#0f2922] shadow-2xl relative overflow-hidden animate-in fade-in duration-700">
+      
+      {/* 🧭 HUD Header */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-10 pb-8 border-b border-[#0f2922]">
+        <div className="flex items-center gap-5">
+          <div className="p-4 bg-[#2dd4bf]/10 rounded-2xl border border-[#2dd4bf]/20">
+            <Wallet className="h-8 w-8 text-[#2dd4bf]" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-black text-[#f0fdf4] uppercase tracking-tighter">Blockchain Linkage</h2>
+            <p className="text-[#648a7e] text-[10px] font-black uppercase tracking-widest mt-1">Immutable Threat Ledger Authentication</p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-200">
-            Blockchain Wallet Connection
-          </h2>
-          <p className="text-slate-600 dark:text-slate-400">
-            Connect your MetaMask wallet to access blockchain features
-          </p>
+
+        <div className={`flex items-center gap-3 px-5 py-2.5 rounded-xl border ${isConnected ? 'bg-[#4ade80]/5 border-[#4ade80]/20' : 'bg-[#ff003c]/5 border-[#ff003c]/20'}`}>
+          <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-[#4ade80] animate-pulse' : 'bg-[#ff003c]'}`} />
+          <span style={{ color: isConnected ? theme.mint : theme.crimson }} className="text-[10px] font-black uppercase tracking-[0.2em]">
+            {isConnected ? 'Ledger: Active' : 'Ledger: Offline'}
+          </span>
         </div>
       </div>
 
-      {/* Error Display */}
+      {/* ⚠️ Critical Error HUD */}
       {error && (
-        <div className="mb-4 p-4 bg-red-50 dark:bg-red-900 border border-red-200 rounded-lg">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="h-5 w-5 text-red-600" />
-            <p className="text-red-800 dark:text-red-200 font-medium">Connection Error</p>
+        <div className="mb-8 p-5 bg-[#ff003c]/10 border border-[#ff003c]/30 rounded-2xl flex items-start gap-4">
+          <AlertCircle className="h-5 w-5 text-[#ff003c] mt-0.5" />
+          <div className="flex-1">
+            <p className="text-[#ff003c] text-[10px] font-black uppercase tracking-widest">Handshake Refused</p>
+            <p className="text-white/80 text-xs font-bold mt-1 uppercase">{error}</p>
+            {error.includes('MetaMask') && (
+              <a href="https://metamask.io/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 mt-3 text-[10px] font-black uppercase tracking-widest text-[#2dd4bf] hover:text-[#4ade80] transition-colors">
+                Initialize External Wallet <ExternalLink size={10} />
+              </a>
+            )}
           </div>
-          <p className="text-red-600 dark:text-red-300 text-sm mt-1">{error}</p>
-          {error.includes('MetaMask') && (
-            <a 
-              href="https://metamask.io/download/" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 mt-2 text-red-600 hover:text-red-700 text-sm font-medium"
-            >
-              Install MetaMask <ExternalLink className="h-3 w-3" />
-            </a>
-          )}
         </div>
       )}
 
-      {/* Connection Status */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Connection Panel */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200">
-              Connection Status
+      {/* Main Matrix Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        {/* Left Column: Command & Protocol */}
+        <div className="space-y-6">
+          <div className="bg-[#010806] p-6 rounded-2xl border border-[#0f2922]">
+            <h3 className="text-[#648a7e] text-[10px] font-black uppercase tracking-widest mb-6 flex items-center">
+              <Terminal size={14} className="mr-2 text-[#2dd4bf]" /> Authentication Directive
             </h3>
-            <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${
-              isConnected 
-                ? 'text-green-700 bg-green-100 dark:bg-green-900 dark:text-green-300' 
-                : 'text-red-700 bg-red-100 dark:bg-red-900 dark:text-red-300'
-            }`}>
-              {isConnected ? (
-                <>
-                  <CheckCircle className="h-4 w-4" />
-                  Connected
-                </>
-              ) : (
-                <>
-                  <Unlink className="h-4 w-4" />
-                  Disconnected
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Connect/Disconnect Button */}
-          <div>
+            
             {!isConnected ? (
               <button
                 onClick={handleConnect}
                 disabled={isConnecting}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-3 py-5 bg-[#2dd4bf] text-[#020d0a] font-black uppercase text-xs tracking-[0.3em] rounded-xl hover:bg-[#4ade80] transition-all shadow-lg shadow-[#2dd4bf]/10 disabled:opacity-30"
               >
                 {isConnecting ? (
                   <>
-                    <Loader className="h-5 w-5 animate-spin" />
-                    Connecting...
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Syncing Node...
                   </>
                 ) : (
                   <>
-                    <Link className="h-5 w-5" />
-                    Connect Wallet
+                    <Link size={18} />
+                    Connect Master Node
                   </>
                 )}
               </button>
             ) : (
               <button
                 onClick={handleDisconnect}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-lg transition-colors duration-200"
+                className="w-full flex items-center justify-center gap-3 py-5 bg-transparent border border-[#ff003c]/30 text-[#ff003c] font-black uppercase text-xs tracking-[0.3em] rounded-xl hover:bg-[#ff003c] hover:text-white transition-all"
               >
-                <Unlink className="h-5 w-5" />
-                Disconnect Wallet
+                <Unlink size={18} />
+                Sever Ledger Link
               </button>
             )}
           </div>
+
+          {!isConnected && !error && (
+            <div className="p-6 bg-[#010806]/50 rounded-2xl border border-dashed border-[#0f2922]">
+              <h4 className="text-[#f0fdf4] text-[10px] font-black uppercase tracking-widest mb-4">Onboarding Sequence</h4>
+              <ul className="space-y-3 text-[10px] font-bold text-[#648a7e] uppercase tracking-wider">
+                <li className="flex items-center gap-2"><div className="w-1 h-1 bg-[#2dd4bf] rounded-full" /> Verify MetaMask Extension</li>
+                <li className="flex items-center gap-2"><div className="w-1 h-1 bg-[#2dd4bf] rounded-full" /> Activate Blockchain Uplink</li>
+                <li className="flex items-center gap-2"><div className="w-1 h-1 bg-[#2dd4bf] rounded-full" /> Authorize Secure Signature</li>
+              </ul>
+            </div>
+          )}
         </div>
 
-        {/* Account Info Panel */}
-        {isConnected && (
+        {/* Right Column: Node Diagnostics (Visible only when connected) */}
+        {isConnected ? (
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200">
-              Account Details
-            </h3>
-            
-            {/* Account Address */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-700 rounded-lg">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Address</span>
-                <button
-                  onClick={() => copyToClipboard(account)}
-                  className="p-1 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-                  title="Copy address"
-                >
-                  <Copy className="h-4 w-4" />
+            <div className="bg-[#010806] p-6 rounded-2xl border border-[#0f2922] group hover:border-[#2dd4bf]/30 transition-all">
+              <div className="flex items-center justify-between mb-4">
+                <span className="text-[9px] font-black text-[#648a7e] uppercase tracking-widest">Node Identifier</span>
+                <button onClick={() => copyToClipboard(account)} className="text-[#648a7e] hover:text-[#4ade80] transition-colors p-1">
+                  <Copy size={14} />
                 </button>
               </div>
-              <p className="font-mono text-sm text-slate-800 dark:text-slate-200 break-all">
-                {account}
-              </p>
-              <p className="text-xs text-slate-500 mt-1">{formatAddress(account)}</p>
+              <p className="font-mono text-xs text-[#2dd4bf] break-all leading-relaxed uppercase">{account}</p>
+              <p className="text-[9px] font-black text-[#648a7e] mt-2 opacity-60">Verified: {formatAddress(account)}</p>
             </div>
 
-            {/* Balance */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-700 rounded-lg">
-              <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Balance</span>
-              <p className="text-xl font-bold text-slate-800 dark:text-slate-200">
-                {parseFloat(balance).toFixed(4)} ETH
-              </p>
-            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-[#010806] p-6 rounded-2xl border border-[#0f2922]">
+                <span className="text-[9px] font-black text-[#648a7e] uppercase tracking-widest block mb-2">Protocol Balance</span>
+                <p className="text-2xl font-black text-[#f0fdf4] tracking-tighter">{parseFloat(balance).toFixed(4)} <span className="text-xs text-[#4ade80]">ETH</span></p>
+              </div>
 
-            {/* Network Info */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-700 rounded-lg">
-              <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Network</span>
-              <div className="flex items-center gap-2 mt-1">
-                <span className={`px-2 py-1 rounded text-xs font-medium ${getNetworkColor(chainId)}`}>
-                  {network || 'Unknown'}
-                </span>
-                <span className="text-xs text-slate-500">
-                  Chain ID: {chainId}
-                </span>
+              <div className="bg-[#010806] p-6 rounded-2xl border border-[#0f2922]">
+                <span className="text-[9px] font-black text-[#648a7e] uppercase tracking-widest block mb-2">Network Segment</span>
+                <div className="flex items-center gap-2">
+                  <Globe size={14} style={{ color: getNetworkStyle(chainId).color }} />
+                  <span className="text-[10px] font-black uppercase" style={{ color: getNetworkStyle(chainId).color }}>
+                    {getNetworkStyle(chainId).label}
+                  </span>
+                </div>
               </div>
             </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center p-12 opacity-10">
+             <Database size={160} />
           </div>
         )}
       </div>
 
-      {/* Instructions */}
-      {!isConnected && !error && (
-        <div className="mt-6 p-4 bg-blue-50 dark:bg-blue-900 rounded-lg border border-blue-200">
-          <h4 className="font-medium text-blue-800 dark:text-blue-200 mb-2">
-            How to Connect:
-          </h4>
-          <ol className="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-            <li>1. Make sure MetaMask browser extension is installed</li>
-            <li>2. Click "Connect Wallet" button above</li>
-            <li>3. Select your account in MetaMask popup</li>
-            <li>4. Confirm the connection</li>
-          </ol>
-        </div>
-      )}
-
-      {/* Connected Features Preview */}
+      {/* 🚀 Protocol Modules Ribbon */}
       {isConnected && (
-        <div className="mt-6 p-4 bg-green-50 dark:bg-green-900 rounded-lg border border-green-200">
-          <h4 className="font-medium text-green-800 dark:text-green-200 mb-2">
-            🎉 Blockchain Features Unlocked:
-          </h4>
-          <ul className="text-sm text-green-700 dark:text-green-300 space-y-1">
-            <li>✅ Log threats to immutable blockchain</li>
-            <li>✅ Verify threat authenticity</li>
-            <li>✅ Cross-organization threat sharing</li>
-            <li>✅ Tamper-proof security audit trails</li>
-          </ul>
+        <div className="mt-10 p-6 bg-[#4ade80]/5 rounded-2xl border border-[#4ade80]/20 flex flex-wrap items-center justify-between gap-6">
+          <div className="flex items-center gap-3">
+             <ShieldCheck size={24} className="text-[#4ade80]" />
+             <h4 className="text-[11px] font-black text-[#f0fdf4] uppercase tracking-widest">Protocol Modules Unlocked</h4>
+          </div>
+          <div className="flex flex-wrap gap-4">
+            {['Immutable Logging', 'Chain Verification', 'Audit Trails'].map((m, i) => (
+              <div key={i} className="flex items-center gap-2 text-[9px] font-black text-[#4ade80] uppercase tracking-widest bg-[#020d0a] px-3 py-1.5 rounded-lg border border-[#4ade80]/30">
+                <CheckCircle size={10} /> {m}
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

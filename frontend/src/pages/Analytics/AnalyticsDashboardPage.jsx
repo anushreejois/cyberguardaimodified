@@ -1,8 +1,14 @@
+/* eslint-disable no-unused-vars */
 // frontend/src/pages/Analytics/AnalyticsDashboardPage.jsx
 import React from 'react';
 import { Helmet } from 'react-helmet';
+import { 
+  BarChart3, RefreshCw, AlertTriangle, Activity, 
+  ShieldCheck, Loader2, Clock, Zap 
+} from 'lucide-react';
 import ThreatMetricsOverview from '../../components/analytics/ThreatMetricsOverview';
 import useAnalytics from '../../hooks/useAnalytics';
+import NordicLayout from '../../components/common/Layout/NordicLayout';
 
 const AnalyticsDashboardPage = () => {
   const {
@@ -12,123 +18,142 @@ const AnalyticsDashboardPage = () => {
     refresh,
     hasData,
     isStale
-  } = useAnalytics(true, 30000); // Auto-refresh every 30 seconds
+  } = useAnalytics(true, 30000); // Auto-refresh logic preserved
+
+  // Arctic Forest Theme Colors
+  const theme = {
+    crimson: '#ff003c',
+    mint: '#4ade80',
+    teal: '#2dd4bf',
+    forest: '#020d0a',
+    surface: '#051a14',
+    border: '#0f2922',
+    moss: '#648a7e'
+  };
 
   const handleRefresh = () => {
     refresh();
   };
 
+  // ⚠️ High-Visibility Error State
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-red-400 text-6xl mb-4">⚠️</div>
-          <h2 className="text-2xl font-bold text-white mb-2">Analytics Error</h2>
-          <p className="text-gray-400 mb-4">{error}</p>
-          <button
-            onClick={handleRefresh}
-            className="px-6 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg transition-colors"
-          >
-            Retry
-          </button>
+      <NordicLayout title="Analytics Error" subtitle="Neural data link failed" icon={AlertTriangle}>
+        <div className="min-h-[50vh] flex items-center justify-center">
+          <div className="nordic-card p-12 bg-[#051a14] border-[#ff003c]/20 text-center max-w-md shadow-2xl">
+            <div className="w-20 h-20 bg-[#ff003c]/10 border border-[#ff003c]/30 rounded-3xl flex items-center justify-center mx-auto mb-6">
+              <AlertTriangle size={40} className="text-[#ff003c] animate-pulse" />
+            </div>
+            <h2 className="text-2xl font-black text-[#f0fdf4] uppercase tracking-tighter mb-3">Sync Failure</h2>
+            <p className="text-[#648a7e] font-medium mb-8 uppercase text-xs tracking-widest leading-relaxed">
+              {error || "The intelligence stream was interrupted by a protocol mismatch."}
+            </p>
+            <button
+              onClick={handleRefresh}
+              className="w-full py-4 bg-[#ff003c] text-white font-black uppercase text-xs tracking-[0.3em] rounded-xl hover:bg-[#ff1a4d] transition-all shadow-lg shadow-[#ff003c]/10"
+            >
+              Restart Neural Link
+            </button>
+          </div>
         </div>
-      </div>
+      </NordicLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900">
+    <NordicLayout 
+      title="Analytics Dashboard" 
+      subtitle="Comprehensive security telemetry and neural threat intelligence"
+      icon={BarChart3}
+    >
       <Helmet>
         <title>Analytics Dashboard - CyberGuard AI Platform</title>
       </Helmet>
       
-      {/* Header Section */}
-      <div className="bg-slate-800/50 backdrop-blur-md border-b border-cyan-500/20">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-white mb-2">
-                Analytics Dashboard
-              </h1>
-              <p className="text-cyan-400 flex items-center space-x-2">
-                <span>Real-time security metrics and threat intelligence</span>
-                {lastUpdated && (
-                  <>
-                    <span className="text-gray-500">•</span>
-                    <span className={`text-sm ${isStale ? 'text-orange-400' : 'text-gray-400'}`}>
-                      Last updated: {lastUpdated.toLocaleTimeString()}
-                    </span>
-                  </>
-                )}
+      <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-700">
+        
+        {/* 🛰️ Intelligence Status Bar */}
+        <div className="nordic-card p-6 bg-[#051a14] border-[#0f2922] flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xl">
+          <div className="flex items-center space-x-8">
+            {/* Live Data Indicator */}
+            <div className="flex items-center space-x-3">
+              <div className="relative">
+                <div className={`w-3 h-3 rounded-full ${hasData ? 'bg-[#4ade80]' : 'bg-[#648a7e]'} ${loading ? 'animate-pulse' : ''}`} />
+                {hasData && !loading && <div className="absolute inset-0 w-3 h-3 bg-[#4ade80] rounded-full animate-ping opacity-40" />}
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#f0fdf4]">
+                {loading ? 'SYNCING...' : hasData ? 'UPLINK: ACTIVE' : 'CONNECTING...'}
+              </span>
+            </div>
+
+            <div className="h-8 w-px bg-[#0f2922] hidden md:block" />
+
+            {/* Time Metrics */}
+            <div className="flex items-center space-x-2 text-[#648a7e]">
+              <Clock size={14} className="text-[#2dd4bf]" />
+              <span className={`text-[10px] font-black uppercase tracking-widest ${isStale ? 'text-[#ff003c]' : ''}`}>
+                {lastUpdated ? `Last Sync: ${lastUpdated.toLocaleTimeString()}` : 'Initializing...'}
+              </span>
+            </div>
+          </div>
+          
+          {/* Refresh Action */}
+          <button
+            onClick={handleRefresh}
+            disabled={loading}
+            className="px-8 py-2.5 bg-[#2dd4bf] text-[#020d0a] hover:bg-[#4ade80] disabled:bg-[#0f2922] disabled:text-[#648a7e] rounded-lg text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-3 shadow-lg shadow-[#2dd4bf]/10"
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+            <span>{loading ? 'RE-ALIGNED...' : 'REFRESH METRICS'}</span>
+          </button>
+        </div>
+
+        {/* 📊 Main Content Area */}
+        <div className="space-y-10">
+          {loading && !hasData ? (
+            <div className="nordic-card p-32 bg-[#051a14] border-[#0f2922] flex flex-col items-center justify-center text-center">
+              <div className="relative mb-6">
+                <Loader2 size={48} className="text-[#4ade80] animate-spin" />
+                <Zap size={16} className="absolute inset-0 m-auto text-[#2dd4bf] animate-pulse" />
+              </div>
+              <p className="text-[10px] font-black uppercase tracking-[0.4em] text-[#648a7e] animate-pulse">
+                Decrypting Analytics Stream...
               </p>
             </div>
-            
-            <div className="flex items-center space-x-4">
-              {/* Live Status Indicator */}
-              <div className="flex items-center space-x-2">
-                <div className={`w-3 h-3 ${hasData ? 'bg-green-500' : 'bg-yellow-500'} rounded-full ${loading ? 'animate-pulse' : ''}`}></div>
-                <span className="text-sm text-gray-300">
-                  {loading ? 'Updating...' : hasData ? 'Live Data' : 'Connecting...'}
-                </span>
+          ) : (
+            <div className="space-y-10">
+              {/* Phase 1: High-Impact Metrics */}
+              <div className="bg-[#020d0a]">
+                <ThreatMetricsOverview />
               </div>
               
-              {/* Refresh Button */}
-              <button
-                onClick={handleRefresh}
-                disabled={loading}
-                className="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-600 
-                         text-white rounded-lg transition-colors duration-200 flex items-center space-x-2"
-              >
-                <svg 
-                  className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    strokeWidth={2} 
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" 
-                  />
-                </svg>
-                <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        {loading && !hasData ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <div className="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-              <p className="text-gray-400">Loading analytics data...</p>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {/* Phase 1: Threat Metrics Overview */}
-            <ThreatMetricsOverview />
-            
-            {/* Placeholder for future phases */}
-            <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-xl p-6">
-              <div className="text-center py-8">
-                <div className="w-16 h-16 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H9a2 2 0 01-2-2z" />
-                  </svg>
+              {/* 🛠️ Future Visualization Placeholder - Forest Styled */}
+              <div className="nordic-card p-12 bg-[#010806] border border-dashed border-[#0f2922] relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-8 opacity-[0.02] group-hover:opacity-[0.05] transition-opacity">
+                   <Activity size={240} className="text-[#4ade80]" />
                 </div>
-                <h3 className="text-xl font-semibold text-white mb-2">Charts & Visualizations</h3>
-                <p className="text-gray-400">Advanced analytics charts will be added in Phase 2</p>
+                
+                <div className="max-w-md mx-auto text-center relative z-10">
+                  <div className="w-16 h-16 bg-[#2dd4bf]/10 border border-[#2dd4bf]/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                    <Activity className="w-8 h-8 text-[#2dd4bf]" />
+                  </div>
+                  <h3 className="text-xl font-black text-[#f0fdf4] uppercase tracking-tighter mb-3">
+                    Neural Visualization Matrix
+                  </h3>
+                  <p className="text-[#648a7e] text-xs font-bold uppercase tracking-widest leading-relaxed">
+                    Advanced temporal analysis and distribution charts are currently being calibrated for Phase 2 deployment.
+                  </p>
+                  <div className="mt-8 flex items-center justify-center gap-2">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse" />
+                    <span className="text-[9px] font-black text-[#4ade80] uppercase tracking-widest">Awaiting Command</span>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+    </NordicLayout>
   );
 };
 

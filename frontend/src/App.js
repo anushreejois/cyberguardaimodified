@@ -2,12 +2,16 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './App.css';
 
+// Import Layout
+import AppLayout from './components/common/Layout/AppLayout.jsx';
+
 // Import pages
 import HomePage from './pages/Home/HomePage';
 import LoginPage from './pages/Auth/LoginPage';
 import RegisterPage from './pages/Auth/RegisterPage';
 import DashboardPage from './pages/Dashboard/DashboardPage';
 import AboutPage from './pages/About/AboutPage';
+import ThemeTester from './pages/ThemeTester';
 
 // Import security pages
 import MonitoringPage from './pages/Security/MonitoringPage';
@@ -25,241 +29,164 @@ import NetworkMonitorPage from './pages/Network/NetworkMonitorPage';
 import MalwareDetection from './components/security/MalwareDetection';
 import VulnerabilityScanner from './components/security/VulnerabilityScanner';
 
-// ✨ NEW: Import blockchain component
+// Import blockchain component
 import BlockchainConnector from './components/blockchain/BlockchainConnector';
 import PortScannerPage from './pages/Network/PortScannerPage';
 
-// ✅ NEW: Import Network Pages
+// Import Network Pages
 import NetworkAlertsPage from './pages/Network/NetworkAlertsPage';
 import ConnectionMonitorPage from './pages/Network/ConnectionMonitorPage';
 import BandwidthMonitorPage from './pages/Network/BandwidthMonitorPage';
 
-// 📊 NEW: Import Analytics Dashboard (Phase 1)
+// Import Analytics Dashboard (Phase 1)
 import AnalyticsDashboardPage from './pages/Analytics/AnalyticsDashboardPage';
 
-// 📋 NEW: Import Security Reports (AI & Analytics Section)
+// Import Security Reports (AI & Analytics Section)
 import SecurityReportsPage from './pages/Security/SecurityReportsPage';
 
-// 🚨 NEW: Import Incident Response (AI & Analytics Section)
+// Import Incident Response (AI & Analytics Section)
 import IncidentResponsePage from './pages/Security/IncidentResponsePage';
 
 import Users from './pages/Settings/Users';
 import SystemConfig from './pages/Settings/SystemConfig';
 
-// Enhanced 404 Component
+// 🚨 Enhanced 404 Component - Arctic Forest Theme
 const NotFoundPage = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-cyan-50 to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-    <div className="text-center p-8 max-w-md mx-4">
-      <div className="mb-8">
-        <h1 className="text-8xl font-bold text-transparent bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text animate-pulse">
+  <div className="min-h-screen flex items-center justify-center bg-[#020d0a] selection:bg-[#4ade80] selection:text-[#020d0a]">
+    <div className="text-center p-12 max-w-lg mx-4 bg-[#051a14] border border-[#0f2922] rounded-3xl shadow-[0_0_50px_rgba(0,0,0,0.5)] relative overflow-hidden">
+      {/* Background Warning Elements */}
+      <div className="absolute top-0 left-0 w-full h-1 bg-[#ff003c]" />
+      <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+        <span className="text-9xl font-black">!</span>
+      </div>
+
+      <div className="mb-8 relative z-10">
+        <h1 className="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-[#ff003c] to-[#ff1a4d] drop-shadow-[0_0_15px_rgba(255,0,60,0.3)]">
           404
         </h1>
       </div>
-      <h2 className="text-2xl font-semibold text-slate-700 dark:text-slate-300 mb-4">
-        🛡️ Security Zone Not Found
+      <h2 className="text-2xl font-black text-[#f0fdf4] uppercase tracking-tighter mb-4 italic">
+        <span className="text-[#ff003c] not-italic">Fatal Error:</span> Sector Not Found
       </h2>
-      <p className="text-slate-600 dark:text-slate-400 mb-8">
-        This area is either classified or doesn't exist in our CyberGuard network.
+      <p className="text-[#648a7e] text-[10px] font-black uppercase tracking-widest leading-relaxed mb-10">
+        The requested intelligence matrix does not exist or your operational clearance level is insufficient to access this node.
       </p>
       <a 
         href="/dashboard" 
-        className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-medium rounded-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
+        className="inline-flex items-center px-8 py-3.5 bg-transparent border border-[#0f2922] hover:border-[#2dd4bf]/40 text-[#648a7e] hover:text-[#2dd4bf] font-black uppercase text-[10px] tracking-widest rounded-xl transition-all hover:-translate-y-1"
       >
-        <span className="mr-2">🏠</span>
-        Return to Command Center
+        <span className="mr-2">⎋</span>
+        Abort to Command Center
       </a>
     </div>
   </div>
 );
 
-// Standalone Malware Detection Page
-const MalwareDetectionPage = () => (
-  <div className="min-h-screen bg-gradient-to-br from-slate-50 via-cyan-50 to-blue-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 p-6">
-    <div className="max-w-7xl mx-auto">
-      <header className="mb-8">
-        <div className="flex items-center gap-4 mb-4">
-          <button
-            onClick={() => window.history.back()}
-            className="inline-flex items-center px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 rounded-lg transition-colors duration-200"
-          >
-            ← Back
-          </button>
-        </div>
-        <h1 className="text-3xl font-bold text-slate-800 dark:text-slate-200 mb-2">
-          🛡️ Security Scanner - Malware Detection
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400">
-          Advanced threat detection and malware analysis powered by CSV data
-        </p>
-      </header>
-      <MalwareDetection />
-    </div>
-  </div>
-);
-
-// Standalone Vulnerability Scanner Page
-const VulnerabilityAssessmentPage = () => (
-  <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-green-50 dark:from-slate-900 dark:via-emerald-900 dark:to-slate-900 p-6">
-    <div className="max-w-7xl mx-auto">
-      <header className="mb-8">
-        <div className="flex items-center gap-4 mb-4">
-          <button
-            onClick={() => window.history.back()}
-            className="inline-flex items-center px-4 py-2 bg-emerald-200 hover:bg-emerald-300 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 rounded-lg transition-colors duration-200"
-          >
-            ← Back
-          </button>
-        </div>
-        <h1 className="text-3xl font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-3">
-          🔍 Vulnerability Assessment Scanner
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400">
-          Comprehensive CVE analysis and vulnerability management powered by your threat intelligence
-        </p>
-      </header>
-      <VulnerabilityScanner />
-    </div>
-  </div>
-);
-
-// ✨ NEW: Standalone Blockchain Connection Page
-const BlockchainConnectionPage = () => (
-  <div className="min-h-screen bg-gradient-to-br from-blue-50 via-slate-50 to-cyan-50 dark:from-slate-900 dark:via-blue-900 dark:to-slate-900 p-6">
-    <div className="max-w-7xl mx-auto">
-      <header className="mb-8">
-        <div className="flex items-center gap-4 mb-4">
-          <button
-            onClick={() => window.history.back()}
-            className="inline-flex items-components px-4 py-2 bg-blue-200 hover:bg-blue-300 dark:bg-blue-700 dark:hover:bg-blue-600 text-blue-700 dark:text-blue-300 rounded-lg transition-colors duration-200"
-          >
-            ← Back
-          </button>
-        </div>
-        <h1 className="text-3xl font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-3">
-          🔗 Blockchain Wallet Connection
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400">
-          Connect your MetaMask wallet to unlock blockchain-powered security features
-        </p>
-      </header>
-      <BlockchainConnector />
-    </div>
-  </div>
+// 🛠️ Wrapper Helper: Injects the Sidebar/Navbar Layout automatically
+const withLayout = (Component) => (
+  <AppLayout>
+    <Component />
+  </AppLayout>
 );
 
 function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-all duration-300">
+      <div className="min-h-screen bg-[#020d0a] text-[#f0fdf4] font-sans selection:bg-[#4ade80] selection:text-[#020d0a]">
         <Routes>
-          {/* Public Routes */}
-          <Route path="/" element={
-            <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-slate-50 to-blue-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-              <HomePage />
-            </div>
-          } />
           
-          <Route path="/about" element={
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-              <AboutPage />
-            </div>
-          } />
+          {/* ==========================================
+              🔓 PUBLIC ROUTES (No Sidebar/Navbar)
+          ========================================== */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/theme-test" element={<ThemeTester />} />
+
+
+          {/* ==========================================
+              🔐 PROTECTED ROUTES (Wrapped in AppLayout)
+          ========================================== */}
           
-          <Route path="/login" element={
-            <div className="min-h-screen bg-gradient-to-br from-slate-100 via-cyan-50 to-blue-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-700">
-              <LoginPage />
-            </div>
-          } />
-          
-          <Route path="/register" element={
-            <div className="min-h-screen bg-gradient-to-br from-blue-100 via-cyan-50 to-slate-100 dark:from-slate-700 dark:via-slate-800 dark:to-slate-900">
-              <RegisterPage />
-            </div>
-          } />
-          
-          <Route path="/dashboard" element={
-            <div className="min-h-screen bg-gradient-to-br from-slate-50 via-cyan-50 to-blue-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-              <DashboardPage />
-            </div>
-          } />
+          {/* Core Dashboard */}
+          <Route path="/dashboard" element={withLayout(DashboardPage)} />
           
           {/* 🛡️ Security Suite Routes */}
-          <Route path="/monitoring" element={<MonitoringPage />} />
-          <Route path="/firewall" element={<FirewallPage />} />
-          <Route path="/analytics" element={<AdvancedAnalyticsPage />} />
-          <Route path="/intelligence" element={<ThreatIntelligenceHub />} />
+          <Route path="/monitoring" element={withLayout(MonitoringPage)} />
+          <Route path="/firewall" element={withLayout(FirewallPage)} />
+          <Route path="/analytics" element={withLayout(AdvancedAnalyticsPage)} />
+          <Route path="/intelligence" element={withLayout(ThreatIntelligenceHub)} />
           
-          {/* 🤖 AI & ANALYTICS SECTION ROUTES */}
-          <Route path="/ai-assistant" element={<AssistantPage />} />
-          <Route path="/security-reports" element={<SecurityReportsPage />} /> {/* ✅ Security Reports under AI & Analytics */}
-          <Route path="/incident-response" element={<IncidentResponsePage />} /> {/* ✅ NEW: Incident Response under AI & Analytics */}
-          
-          {/* 📊 NEW: DEDICATED ANALYTICS DASHBOARD (PHASE 1) */}
-          <Route path="/analytics-dashboard" element={<AnalyticsDashboardPage />} />
-          <Route path="/dashboard/analytics" element={<AnalyticsDashboardPage />} />
-          <Route path="/security/analytics-dashboard" element={<AnalyticsDashboardPage />} />
+          {/* 🤖 AI & Analytics Section */}
+          <Route path="/ai-assistant" element={withLayout(AssistantPage)} />
+          <Route path="/security-reports" element={withLayout(SecurityReportsPage)} />
+          <Route path="/incident-response" element={withLayout(IncidentResponsePage)} />
+          <Route path="/analytics-dashboard" element={withLayout(AnalyticsDashboardPage)} />
+          <Route path="/dashboard/analytics" element={withLayout(AnalyticsDashboardPage)} />
+          <Route path="/security/analytics-dashboard" element={withLayout(AnalyticsDashboardPage)} />
           
           {/* 🔍 Scanner & Monitoring Routes */}
-          <Route path="/url-checker" element={<URLCheckerPage />} />
-          <Route path="/web-scanner" element={<WebScannerPage />} />
-          <Route path="/network-monitor" element={<NetworkMonitorPage />} />
+          <Route path="/url-checker" element={withLayout(URLCheckerPage)} />
+          <Route path="/web-scanner" element={withLayout(WebScannerPage)} />
+          <Route path="/network-monitor" element={withLayout(NetworkMonitorPage)} />
           
-          {/* ✨ SECURITY SCANNER STANDALONE ROUTES */}
-          <Route path="/malware" element={<MalwareDetectionPage />} />
-          <Route path="/malware-detection" element={<MalwareDetectionPage />} />
-          <Route path="/vulnerability" element={<VulnerabilityAssessmentPage />} />
-          <Route path="/vulnerability-scanner" element={<VulnerabilityAssessmentPage />} />
-          <Route path="/vulnerability-assessment" element={<VulnerabilityAssessmentPage />} />
+          {/* ✨ Security Scanner Standalone Routes */}
+          {/* Note: The components themselves have the NordicLayout/Headers now, so no extra wrappers needed */}
+          <Route path="/malware" element={withLayout(MalwareDetection)} />
+          <Route path="/malware-detection" element={withLayout(MalwareDetection)} />
+          <Route path="/vulnerability" element={withLayout(VulnerabilityScanner)} />
+          <Route path="/vulnerability-scanner" element={withLayout(VulnerabilityScanner)} />
+          <Route path="/vulnerability-assessment" element={withLayout(VulnerabilityScanner)} />
           
-          {/* 🔗 NEW: BLOCKCHAIN ROUTES */}
-          <Route path="/blockchain" element={<BlockchainConnectionPage />} />
-          <Route path="/blockchain/connect" element={<BlockchainConnectionPage />} />
-          <Route path="/blockchain/wallet" element={<BlockchainConnectionPage />} />
-          <Route path="/wallet" element={<BlockchainConnectionPage />} />
+          {/* 🔗 Blockchain Routes */}
+          <Route path="/blockchain" element={withLayout(BlockchainConnector)} />
+          <Route path="/blockchain/connect" element={withLayout(BlockchainConnector)} />
+          <Route path="/blockchain/wallet" element={withLayout(BlockchainConnector)} />
+          <Route path="/wallet" element={withLayout(BlockchainConnector)} />
           
           {/* 🛡️ Alternative Security Routes */}
-          <Route path="/security/monitoring" element={<MonitoringPage />} />
-          <Route path="/security/firewall" element={<FirewallPage />} />
-          <Route path="/security/analytics" element={<AdvancedAnalyticsPage />} />
-          <Route path="/security/intelligence" element={<ThreatIntelligenceHub />} />
-          <Route path="/security/malware" element={<MalwareDetectionPage />} />
-          <Route path="/security/vulnerability" element={<VulnerabilityAssessmentPage />} />
-          <Route path="/security/blockchain" element={<BlockchainConnectionPage />} />
-          <Route path="/security/reports" element={<SecurityReportsPage />} /> {/* ✅ Alternative route */}
-          <Route path="/security/incidents" element={<IncidentResponsePage />} /> {/* ✅ NEW: Alternative route */}
+          <Route path="/security/monitoring" element={withLayout(MonitoringPage)} />
+          <Route path="/security/firewall" element={withLayout(FirewallPage)} />
+          <Route path="/security/analytics" element={withLayout(AdvancedAnalyticsPage)} />
+          <Route path="/security/intelligence" element={withLayout(ThreatIntelligenceHub)} />
+          <Route path="/security/malware" element={withLayout(MalwareDetection)} />
+          <Route path="/security/vulnerability" element={withLayout(VulnerabilityScanner)} />
+          <Route path="/security/blockchain" element={withLayout(BlockchainConnector)} />
+          <Route path="/security/reports" element={withLayout(SecurityReportsPage)} />
+          <Route path="/security/incidents" element={withLayout(IncidentResponsePage)} />
           
           {/* 🔍 Scanner Alternative Routes */}
-          <Route path="/scanner/url" element={<URLCheckerPage />} />
-          <Route path="/scanner/web" element={<WebScannerPage />} />
-          <Route path="/scanner/malware" element={<MalwareDetectionPage />} />
-          <Route path="/scanner/vulnerability" element={<VulnerabilityAssessmentPage />} />
-          <Route path="/network/monitor" element={<NetworkMonitorPage />} />
+          <Route path="/scanner/url" element={withLayout(URLCheckerPage)} />
+          <Route path="/scanner/web" element={withLayout(WebScannerPage)} />
+          <Route path="/scanner/malware" element={withLayout(MalwareDetection)} />
+          <Route path="/scanner/vulnerability" element={withLayout(VulnerabilityScanner)} />
+          <Route path="/network/monitor" element={withLayout(NetworkMonitorPage)} />
           
-          {/* ✅ COMPLETE NETWORK MONITOR ROUTES */}
-          <Route path="/ports" element={<PortScannerPage />} />
-          <Route path="/network/port-scanner" element={<PortScannerPage />} />
-          <Route path="/network/alerts" element={<NetworkAlertsPage />} />
-          <Route path="/network/connections" element={<ConnectionMonitorPage />} />
-          <Route path="/network/bandwidth" element={<BandwidthMonitorPage />} />
+          {/* ✅ Complete Network Monitor Routes */}
+          <Route path="/ports" element={withLayout(PortScannerPage)} />
+          <Route path="/network/port-scanner" element={withLayout(PortScannerPage)} />
+          <Route path="/network/alerts" element={withLayout(NetworkAlertsPage)} />
+          <Route path="/network/connections" element={withLayout(ConnectionMonitorPage)} />
+          <Route path="/network/bandwidth" element={withLayout(BandwidthMonitorPage)} />
           
           {/* 🔍 Connection Monitor Alternative Routes */}
-          <Route path="/connections" element={<ConnectionMonitorPage />} />
-          <Route path="/connection-monitor" element={<ConnectionMonitorPage />} />
-          <Route path="/network-connections" element={<ConnectionMonitorPage />} />
+          <Route path="/connections" element={withLayout(ConnectionMonitorPage)} />
+          <Route path="/connection-monitor" element={withLayout(ConnectionMonitorPage)} />
+          <Route path="/network-connections" element={withLayout(ConnectionMonitorPage)} />
           
           {/* 📊 Bandwidth Monitor Alternative Routes */}
-          <Route path="/bandwidth" element={<BandwidthMonitorPage />} />
-          <Route path="/bandwidth-monitor" element={<BandwidthMonitorPage />} />
-          <Route path="/bandwidth-analysis" element={<BandwidthMonitorPage />} />
-          <Route path="/network-bandwidth" element={<BandwidthMonitorPage />} />
+          <Route path="/bandwidth" element={withLayout(BandwidthMonitorPage)} />
+          <Route path="/bandwidth-monitor" element={withLayout(BandwidthMonitorPage)} />
+          <Route path="/bandwidth-analysis" element={withLayout(BandwidthMonitorPage)} />
+          <Route path="/network-bandwidth" element={withLayout(BandwidthMonitorPage)} />
           
-          {/* 🤖 AI Alternative Routes */}
-          <Route path="/ai/assistant" element={<AssistantPage />} />
-          <Route path="/settings/users" element={<Users />} />
-          <Route path="/settings/config" element={<SystemConfig />} />
-
+          {/* 🤖 Settings Alternative Routes */}
+          <Route path="/ai/assistant" element={withLayout(AssistantPage)} />
+          <Route path="/settings/users" element={withLayout(Users)} />
+          <Route path="/settings/config" element={withLayout(SystemConfig)} />
           
-          {/* Enhanced 404 Fallback */}
+          {/* 🚫 Enhanced 404 Fallback */}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>

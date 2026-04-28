@@ -1,249 +1,203 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable no-unused-vars */
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  Shield, 
-  ArrowRight, 
-  Play, 
-  Activity,
-  Globe,
-  LogIn,
-  UserPlus,
-  Sparkles,
-  Lock,
-  Zap,
-  CheckCircle
+  Shield, ArrowRight, Activity, Globe, LogIn, UserPlus, 
+  Sparkles, Lock, Zap, CheckCircle, Terminal, Cpu, 
+  ShieldCheck, Radio, ChevronRight
 } from 'lucide-react';
 
 const HomePage = () => {
   const navigate = useNavigate();
 
+  // Arctic Forest High-Visibility Specs
+  const theme = {
+    mint: '#4ade80',
+    teal: '#2dd4bf',
+    crimson: '#ff003c',
+    forest: '#020d0a',
+    surface: '#051a14',
+    border: '#0f2922',
+    moss: '#648a7e'
+  };
+
   const features = [
     {
-      icon: Shield,
-      title: "Crystal-Clear Protection",
-      description: "Precision-engineered AI algorithms for professional threat detection",
-      color: "from-cyan-500 to-blue-600"
+      icon: Cpu,
+      title: "Neural Analysis",
+      desc: "Advanced pattern recognition and autonomous threat detection protocols.",
+      color: theme.teal
     },
     {
-      icon: Activity,
-      title: "24/7 Arctic Monitoring",
-      description: "Continuous surveillance with instant alerting and response systems",
-      color: "from-blue-500 to-indigo-600"
+      icon: Radio,
+      title: "Network HUD",
+      desc: "Real-time telemetry and distributed node monitoring across all vectors.",
+      color: theme.mint
     },
     {
-      icon: Globe,
-      title: "Global Intelligence Network",
-      description: "Worldwide threat intelligence with clean, actionable insights",
-      color: "from-indigo-500 to-purple-600"
+      icon: ShieldCheck,
+      title: "Ledger Integrity",
+      desc: "Immutable blockchain verification for high-priority security intelligence.",
+      color: theme.teal
     }
   ];
 
   const stats = [
-    { number: '99.9%', label: 'Detection Accuracy', icon: CheckCircle },
-    { number: '24/7', label: 'Monitoring', icon: Activity },
-    { number: '250+', label: 'Threats Analyzed', icon: Shield },
-    { number: '<1sec', label: 'Response Time', icon: Zap }
+    { number: '99.98%', label: 'ACCURACY INDEX', icon: CheckCircle, color: theme.mint },
+    { number: '<120ms', label: 'NEURAL LATENCY', icon: Zap, color: theme.teal },
+    { number: '2.4M', label: 'VECTORS LOGGED', icon: Shield, color: theme.teal },
+    { number: 'ACTIVE', label: 'NODE STATUS', icon: Activity, color: theme.mint }
   ];
 
-  const highlights = [
-  { icon: Zap, text: "Real-time Protection" },
-  { icon: CheckCircle, text: "99.9% Uptime SLA" },
-  { icon: Shield, text: "AI-Powered Security" }
-];
-
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800">
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Enhanced Arctic Background with Animation */}
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute inset-0" style={{
-            backgroundImage: 'radial-gradient(circle at 20% 50%, rgba(103, 232, 249, 0.15) 0%, transparent 70%), radial-gradient(circle at 80% 20%, rgba(165, 243, 252, 0.1) 0%, transparent 70%)',
-          }}></div>
-          {/* Animated particles */}
-          <div className="absolute top-20 left-1/4 w-2 h-2 bg-cyan-400/60 rounded-full animate-ping"></div>
-          <div className="absolute top-40 right-1/3 w-3 h-3 bg-blue-400/40 rounded-full animate-pulse"></div>
-          <div className="absolute bottom-32 left-1/3 w-2 h-2 bg-cyan-300/50 rounded-full animate-bounce"></div>
+    <div className="min-h-screen bg-[#020d0a] text-[#f0fdf4] font-sans selection:bg-[#4ade80] selection:text-[#020d0a]">
+      
+      {/* 🧭 Minimal HUD Navbar */}
+      <nav className="fixed top-0 w-full z-50 border-b border-[#0f2922] bg-[#020d0a]/80 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-8 h-20 flex items-center justify-between">
+          <div className="flex items-center space-x-3 group cursor-pointer">
+            <div className="p-2 bg-[#4ade80]/10 rounded-lg border border-[#4ade80]/20 group-hover:border-[#4ade80]/50 transition-all">
+              <Shield size={20} className="text-[#4ade80]" />
+            </div>
+            <span className="font-black uppercase tracking-[0.3em] text-sm">CyberGuard <span className="text-[#4ade80]">AI</span></span>
+          </div>
+          <div className="flex items-center space-x-8">
+            <button onClick={() => navigate('/login')} className="text-[10px] font-black uppercase tracking-widest text-[#648a7e] hover:text-[#4ade80] transition-colors">Access Console</button>
+            <button onClick={() => navigate('/register')} className="px-5 py-2 bg-[#4ade80] text-[#020d0a] text-[10px] font-black uppercase tracking-widest rounded-lg hover:bg-[#2dd4bf] transition-all shadow-lg shadow-[#4ade80]/10">Initialize Node</button>
+          </div>
         </div>
-        
-        <div className="relative z-10 max-w-6xl mx-auto px-6 text-center">
-          {/* Enhanced Logo with Glow Effect */}
-          <div className="mb-8">
-            <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-r from-slate-600 to-blue-700 rounded-2xl mb-6 shadow-2xl shadow-cyan-500/40 hover:shadow-cyan-500/60 transition-all duration-300 relative group">
-              <Shield className="w-12 h-12 text-cyan-300 group-hover:scale-110 transition-transform" />
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-300/20 to-transparent rounded-2xl animate-pulse"></div>
-            </div>
-            
-            <h1 className="text-7xl font-bold mb-6 relative">
-              <span className="bg-gradient-to-r from-cyan-300 via-slate-200 to-cyan-200 bg-clip-text text-transparent drop-shadow-2xl">
-                CyberGuard AI
-              </span>
-              <Sparkles className="inline-block w-8 h-8 text-cyan-300 ml-4 animate-pulse" />
-            </h1>
-            
-            <p className="text-2xl text-slate-400 mb-8 leading-relaxed max-w-4xl mx-auto">
-              Professional cybersecurity platform with <span className="text-cyan-300 font-semibold">crystal-clear intelligence.</span>
-              <br />
-              Protect your digital infrastructure with precision-engineered AI security.
-            </p>
+      </nav>
 
-            {/* Trust Badges */}
-            <div className="flex flex-wrap items-center justify-center gap-6 mb-8">
-              {highlights.map((item, index) => (
-                <div key={index} className="flex items-center gap-2 text-slate-300">
-                  <item.icon className="w-5 h-5 text-cyan-400" />
-                  <span className="text-sm font-medium">{item.text}</span>
-                </div>
-              ))}
-            </div>
+      {/* 🚀 Hero Section */}
+      <section className="relative pt-40 pb-20 overflow-hidden">
+        {/* Subtle HUD Grid Overlay */}
+        <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: `radial-gradient(${theme.mint} 1px, transparent 0)`, backgroundSize: '40px 40px' }}></div>
+        
+        <div className="max-w-5xl mx-auto px-8 relative z-10 text-center">
+          <div className="inline-flex items-center space-x-2 px-4 py-2 bg-[#051a14] border border-[#0f2922] rounded-full mb-8">
+            <div className="w-1.5 h-1.5 bg-[#4ade80] rounded-full animate-ping" />
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#648a7e]">System Protocol v1.0.4 Active</span>
           </div>
 
-          {/* Enhanced CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-12">
+          <h1 className="text-6xl md:text-8xl font-black tracking-tighter mb-8 uppercase italic">
+            Automated <span className="text-[#4ade80] not-italic">Intelligence.</span><br />
+            Total <span className="text-[#2dd4bf] not-italic">Resilience.</span>
+          </h1>
+
+          <p className="text-lg md:text-xl text-[#648a7e] mb-12 max-w-2xl mx-auto leading-relaxed font-medium">
+            Deploy precision-engineered AI algorithms to protect your digital perimeter. 
+            High-fidelity threat detection with <span className="text-[#f0fdf4]">zero-latency response.</span>
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
             <button 
               onClick={() => navigate('/login')}
-              className="group inline-flex items-center justify-center px-12 py-5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-lg rounded-2xl transition-all duration-300 transform hover:scale-105 shadow-xl shadow-cyan-500/40 hover:shadow-2xl hover:shadow-cyan-500/60 relative overflow-hidden"
+              className="w-full sm:w-auto px-12 py-5 bg-[#ff003c] text-white font-black uppercase text-xs tracking-[0.3em] rounded-xl hover:bg-[#ff1a4d] transition-all transform hover:-translate-y-1 shadow-[0_0_30px_rgba(255,0,60,0.2)] flex items-center justify-center group"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
-              <LogIn className="w-6 h-6 mr-3 group-hover:animate-pulse relative z-10" />
-              <span className="relative z-10">Launch Platform</span>
-              <ArrowRight className="w-6 h-6 ml-3 group-hover:translate-x-1 transition-transform relative z-10" />
+              Launch Core Console <ArrowRight className="ml-3 group-hover:translate-x-1 transition-transform" size={16} />
             </button>
-            
             <button 
               onClick={() => navigate('/about')}
-              className="inline-flex items-center justify-center px-12 py-5 border-2 border-cyan-300/40 text-cyan-300 hover:bg-cyan-300/10 hover:text-cyan-200 hover:border-cyan-300/60 font-bold text-lg rounded-2xl transition-all duration-300 hover:shadow-xl hover:shadow-cyan-500/30 backdrop-blur-sm"
+              className="w-full sm:w-auto px-12 py-5 bg-transparent border border-[#0f2922] text-[#648a7e] hover:text-[#4ade80] hover:border-[#4ade80]/30 font-black uppercase text-xs tracking-[0.3em] rounded-xl transition-all"
             >
-              <Play className="w-6 h-6 mr-3" />
-              Learn More
+              Audit Capabilities
             </button>
-          </div>
-
-          {/* Enhanced Quick Auth */}
-          <div className="mb-16">
-            <p className="text-slate-400 mb-4 flex items-center justify-center gap-2">
-              <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
-              New to CyberGuard AI?
-            </p>
-            <button 
-              onClick={() => navigate('/register')}
-              className="inline-flex items-center justify-center px-8 py-3 border border-slate-500/50 text-slate-300 hover:bg-slate-700/40 hover:text-cyan-300 font-semibold rounded-xl transition-all duration-300 hover:border-cyan-300/50 hover:shadow-lg hover:shadow-cyan-500/20"
-            >
-              <UserPlus className="w-5 h-5 mr-2" />
-              Create Free Account
-            </button>
-          </div>
-
-          {/* Enhanced Stats with Icons */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
-            {stats.map((stat, index) => (
-              <div 
-                key={index} 
-                className="text-center p-6 bg-slate-800/50 backdrop-blur-sm border border-slate-700/50 rounded-xl hover:bg-slate-700/50 hover:border-cyan-500/50 transition-all duration-300 group hover:transform hover:scale-105"
-              >
-                <div className="w-12 h-12 bg-gradient-to-r from-cyan-500/20 to-blue-600/20 rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                  <stat.icon className="w-6 h-6 text-cyan-400" />
-                </div>
-                <div className="text-4xl font-bold text-cyan-300 mb-2 group-hover:text-cyan-200 transition-colors">{stat.number}</div>
-                <div className="text-slate-400 group-hover:text-slate-300 transition-colors">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Enhanced Scroll Indicator */}
-        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-          <div className="w-6 h-10 border-2 border-cyan-300 rounded-full flex justify-center shadow-lg shadow-cyan-500/30">
-            <div className="w-1 h-3 bg-cyan-300 rounded-full mt-2 animate-pulse"></div>
           </div>
         </div>
       </section>
 
-      {/* Enhanced Features Section */}
-      <section className="py-24 bg-gradient-to-b from-slate-900/50 to-slate-800/50 relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 to-transparent"></div>
-        
-        <div className="max-w-6xl mx-auto px-6 relative z-10">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 mb-6">
-              <Sparkles className="w-6 h-6 text-cyan-400 animate-pulse" />
-              <h2 className="text-5xl font-bold text-slate-100">
-                Enterprise-Grade <span className="text-cyan-300">Security Suite</span>
-              </h2>
-              <Sparkles className="w-6 h-6 text-cyan-400 animate-pulse" />
+      {/* 📊 Real-time Stats HUD */}
+      <section className="py-12 border-y border-[#0f2922] bg-[#051a14]/30">
+        <div className="max-w-7xl mx-auto px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-12">
+            {stats.map((stat, i) => (
+              <div key={i} className="text-center lg:text-left space-y-1">
+                <div className="flex items-center justify-center lg:justify-start space-x-2 text-[#648a7e] mb-2">
+                  <stat.icon size={14} style={{ color: stat.color }} />
+                  <span className="text-[9px] font-black uppercase tracking-widest">{stat.label}</span>
+                </div>
+                <div className="text-3xl font-black tracking-tighter" style={{ color: stat.color }}>{stat.number}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 🛡️ Technical Suite Section */}
+      <section className="py-32 relative">
+        <div className="max-w-7xl mx-auto px-8">
+          <div className="flex flex-col lg:flex-row items-end justify-between mb-20 gap-8">
+            <div className="max-w-xl">
+              <h2 className="text-4xl font-black uppercase tracking-tighter mb-6">Distributed Security <span className="text-[#4ade80]">Orchestration</span></h2>
+              <p className="text-[#648a7e] font-medium leading-relaxed italic">"Transforming massive data streams into actionable intelligence."</p>
             </div>
-            <p className="text-xl text-slate-400 max-w-3xl mx-auto">
-              Professional cybersecurity solutions designed for maximum clarity and efficiency
-            </p>
+            <div className="flex items-center space-x-2 bg-[#010806] px-6 py-3 rounded-xl border border-[#0f2922]">
+              <Terminal size={16} className="text-[#2dd4bf]" />
+              <span className="text-[10px] font-mono text-[#2dd4bf]">READY: Waiting for uplink...</span>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <div 
-                key={index} 
-                className="group text-center p-8 bg-slate-700/40 backdrop-blur-xl border-2 border-slate-500/30 rounded-2xl hover:border-cyan-300/50 transition-all duration-500 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-500/20 relative overflow-hidden"
-              >
-                {/* Shimmer effect */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-cyan-300/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 animate-pulse"></div>
-                
-                <div className={`relative w-20 h-20 bg-gradient-to-r ${feature.color} rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform duration-300 shadow-xl shadow-slate-500/50 group-hover:shadow-cyan-500/50`}>
-                  <feature.icon className="w-10 h-10 text-white" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
+            {features.map((f, i) => (
+              <div key={i} className="nordic-card group p-10 bg-[#051a14] border border-[#0f2922] hover:border-[#4ade80]/40 transition-all duration-500 rounded-2xl relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none group-hover:opacity-10 transition-opacity">
+                  <f.icon size={120} />
                 </div>
-                
-                <h3 className="text-2xl font-bold text-slate-100 mb-4 group-hover:text-cyan-300 transition-colors">{feature.title}</h3>
-                <p className="text-slate-400 leading-relaxed group-hover:text-slate-300 transition-colors">{feature.description}</p>
+                <div className="p-4 bg-[#010806] rounded-2xl border border-[#0f2922] w-fit mb-8 group-hover:border-[#4ade80]/30 transition-colors">
+                  <f.icon style={{ color: f.color }} size={28} />
+                </div>
+                <h3 className="text-xl font-black uppercase tracking-tight mb-4 group-hover:text-[#f0fdf4]">{f.title}</h3>
+                <p className="text-[#648a7e] text-sm leading-relaxed font-medium group-hover:text-[#f0fdf4]/80">{f.desc}</p>
+                <div className="mt-8 flex items-center text-[10px] font-black uppercase tracking-widest text-[#4ade80] opacity-0 group-hover:opacity-100 transition-all translate-y-2 group-hover:translate-y-0">
+                  Execute Protocol <ChevronRight size={14} className="ml-1" />
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Enhanced Authentication CTA Section */}
-      <section className="py-24 bg-gradient-to-r from-slate-900/20 to-blue-900/20 border-t border-slate-700/50 relative overflow-hidden">
-        {/* Background glow */}
-        <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/5 via-blue-500/5 to-cyan-500/5 animate-pulse"></div>
-        
-        <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
-          <h2 className="text-5xl font-bold text-slate-100 mb-8">
-            Ready to Secure Your <span className="text-cyan-300">Digital Assets?</span>
-          </h2>
-          <p className="text-xl text-slate-400 mb-12">
-            Join thousands of organizations trusting CyberGuard AI for professional security solutions
+      {/* 📡 Final CTA Section */}
+      <section className="py-32 border-t border-[#0f2922] relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[#4ade80]/5 to-transparent"></div>
+        <div className="max-w-4xl mx-auto px-8 text-center relative z-10">
+          <div className="w-20 h-20 bg-[#010806] border border-[#0f2922] rounded-3xl flex items-center justify-center mx-auto mb-10 shadow-2xl">
+            <Lock size={32} className="text-[#2dd4bf]" />
+          </div>
+          <h2 className="text-5xl font-black uppercase tracking-tighter mb-8">Secure Your Infrastructure. <br /><span className="text-[#4ade80]">Instantly.</span></h2>
+          <p className="text-[#648a7e] text-lg mb-12 max-w-xl mx-auto font-medium">
+            Join the elite network of organizations leveraging CyberGuard AI for immutable threat protection.
           </p>
-          
           <div className="flex flex-col sm:flex-row gap-6 justify-center">
             <button 
               onClick={() => navigate('/register')}
-              className="group px-10 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-lg rounded-xl transition-all duration-300 transform hover:scale-105 shadow-xl shadow-cyan-500/40 flex items-center justify-center relative overflow-hidden"
+              className="px-12 py-4 bg-[#2dd4bf] text-[#020d0a] font-black uppercase text-xs tracking-[0.3em] rounded-xl hover:bg-[#4ade80] transition-all"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse"></div>
-              <UserPlus className="w-5 h-5 mr-2 relative z-10" />
-              <span className="relative z-10">Start Free Trial</span>
+              Start Free Trial
             </button>
             <button 
               onClick={() => navigate('/login')}
-              className="px-10 py-4 border-2 border-cyan-300/40 text-cyan-300 hover:bg-cyan-300/10 hover:border-cyan-300/60 font-bold text-lg rounded-xl transition-all duration-300 flex items-center justify-center backdrop-blur-sm"
+              className="px-12 py-4 bg-transparent border border-[#0f2922] text-[#648a7e] hover:text-[#4ade80] font-black uppercase text-xs tracking-[0.3em] rounded-xl transition-all"
             >
-              <LogIn className="w-5 h-5 mr-2" />
-              Sign In
+              Operator Login
             </button>
           </div>
         </div>
       </section>
 
-      {/* Enhanced Footer */}
-      <footer className="py-8 bg-slate-950/50 border-t border-slate-700/50">
-        <div className="max-w-6xl mx-auto px-6 text-center">
-          <div className="flex items-center justify-center space-x-3 mb-4 group">
-            <Shield className="w-6 h-6 text-cyan-300 group-hover:scale-110 transition-transform" />
-            <span className="text-xl font-bold text-slate-100">CyberGuard AI</span>
+      {/* ❄️ Industrial Footer */}
+      <footer className="py-12 border-t border-[#0f2922] bg-[#010806]">
+        <div className="max-w-7xl mx-auto px-8 flex flex-col md:row items-center justify-between gap-6">
+          <div className="flex items-center space-x-4 opacity-50">
+            <Shield size={16} className="text-[#648a7e]" />
+            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#648a7e]">© 2025 CyberGuard Intelligence Unit</span>
           </div>
-          <p className="text-slate-400">
-            © 2025 CyberGuard AI. Professional cybersecurity solutions.
-          </p>
+          <div className="flex items-center space-x-8 text-[9px] font-black uppercase tracking-widest text-[#648a7e]">
+            <a href="#" className="hover:text-[#4ade80] transition-colors">Privacy Protocol</a>
+            <a href="#" className="hover:text-[#4ade80] transition-colors">Security Audit</a>
+            <a href="#" className="hover:text-[#4ade80] transition-colors">Neural Sync</a>
+          </div>
         </div>
       </footer>
     </div>
